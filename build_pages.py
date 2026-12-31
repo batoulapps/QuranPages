@@ -16,7 +16,6 @@ output/surah.json gets the page of every ayah, so that a page can be found witho
 import json
 import re
 from functools import cache
-from itertools import pairwise
 from multiprocessing import Pool
 from xml.etree import ElementTree
 
@@ -71,7 +70,8 @@ def place_ayahs(line, page, found):
             characters.append(part["marker"])
     edges = find_edges([widths[c] for c in characters], around, layout.width)
     boxes = [
-        {"x": left, "width": round(right - left, 2)} for right, left in pairwise(edges)
+        {"x": left, "width": round(right - left, 2)}
+        for right, left in zip(edges, edges[1:])
     ]
 
     ayahs, start = [], 0
