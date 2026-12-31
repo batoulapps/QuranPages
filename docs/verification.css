@@ -1,0 +1,78 @@
+/* pictures of the page and the font are always on white, so that the colors mix the same */
+.paper {
+  --blue: #1f7fe0; --orange: #f57c00; --both: #1e3e00;
+  color-scheme: light; background: #fff; color: #231f20; isolation: isolate;
+  border: 1px solid var(--edge); border-radius: var(--round); overflow: hidden;
+}
+.paper svg { display: block; width: 100%; height: auto; }
+main { padding-block: 56px 40px; }
+.opening { max-width: 760px; }
+.opening p { font-size: 18px; }
+table { margin-block: 28px 16px; }
+
+section { margin-top: 88px; display: grid; gap: 16px; }
+section ul { padding-inline-start: 20px; margin: 0 0 40px; max-width: 68ch; }
+.beside { grid-template-columns: minmax(0, 1fr) minmax(0, 540px); gap: 24px 64px; align-items: start; }
+.writeup > label { display: block; margin-top: 16px; }
+.writeup .choice { margin-block: 16px; }
+.result { font-weight: 600; min-height: 1.55em; margin: 12px 0 0; }
+.result.wrong { color: var(--bad); }
+.arabic { font-size: 26px; line-height: 1.9; max-width: none; margin-block: 4px 12px; text-align: start; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-block: 8px; }
+.key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-inline-end: 8px; vertical-align: -1px; }
+.key .page { background: #1f7fe0; }
+.key .font { background: #f57c00; }
+.key .both { background: #1e3e00; outline: 1px solid var(--edge); }
+
+/* the original page */
+#original-stage { position: relative; }
+#original-stage img { display: block; width: 100%; height: auto; }
+#original-stage svg { position: absolute; inset: 0; }
+#original-stage path { fill: var(--blue); }
+#original-stage.compared img { opacity: 0.3; }
+#original-stage.finished img { visibility: hidden; }
+#original-stage.finished path { fill: #231f20; }
+#original-stage.original svg { display: none; }
+
+/* a single line is wide, so it can be scrolled on a phone */
+.scroll { overflow-x: auto; }
+.line { min-width: 760px; }
+#text-stage path { fill: #231f20; cursor: pointer; pointer-events: bounding-box; }
+#text-stage path:hover { fill: #0b57a4; }
+#text-stage.chosen path:not(.is-chosen) { fill: #b9bdb9; }
+#text-stage path.is-chosen { fill: #0b57a4; }
+#text-stage path.gone { fill: none !important; stroke: #b3200f; stroke-width: 25; stroke-dasharray: 60 50; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.kinds button { display: flex; justify-content: space-between; gap: 12px; text-align: start; border-color: var(--edge); }
+.kinds button[aria-pressed="true"] { background: var(--green); border-color: var(--text); }
+.kinds .wrong { border-color: var(--bad); color: var(--bad); font-weight: 600; }
+.kinds output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.answer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; min-height: 44px; }
+.answer .result { margin: 0; }
+
+/* the words of the line */
+.pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.pick button { line-height: 1.7; padding-block: 2px; border-color: var(--edge); }
+.pick [aria-pressed="true"] { background: var(--green); border-color: var(--text); }
+#words-stage path { fill: #b9bdb9; cursor: pointer; pointer-events: bounding-box; }
+#words-stage path.is-chosen { fill: #0b57a4; }
+
+/* the page and a font on top of each other */
+.of-page { fill: var(--blue); }
+.of-font { fill: var(--orange); mix-blend-mode: multiply; }
+#zoom-stage svg { aspect-ratio: 1; }
+
+#browser-stage > * { fill: var(--blue); color: var(--blue); }
+#browser-stage .words { color: var(--orange); }
+#browser-stage.wipe svg { clip-path: inset(0 calc(100% - var(--edge-at)) 0 0); }
+#browser-stage.wipe .words { clip-path: inset(0 0 0 var(--edge-at)); }
+#browser-stage.wipe::after {
+  content: ""; position: absolute; inset-block: 0; left: var(--edge-at); width: 1.5px; background: #231f20;
+}
+#browser-stage.over .words { mix-blend-mode: multiply; }
+
+@media (max-width: 860px) {
+  .beside { grid-template-columns: minmax(0, 1fr); }
+  section { margin-top: 56px; }
+  tbody th { width: 42%; }
+}

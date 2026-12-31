@@ -1,0 +1,34 @@
+{
+  "189:15": {
+    "difference": "وَأَنفُسِهِمۡ has 1 extra (letters)",
+    "reason": "وَأَنفُسِهِمۡ is drawn in two pieces"
+  },
+  "203:7": {
+    "difference": "صَٰلِحࣰا has 1 extra (letters)",
+    "reason": "صَٰلِحࣰا is drawn in two pieces"
+  },
+  "219:6": {
+    "difference": "نُنَجِّيكَ has 1 extra (letters)",
+    "reason": "نُنَجِّيكَ is drawn in two pieces"
+  },
+  "282:14": {
+    "difference": "لِيَسُـُٔواْ has 1 extra (madda), 1 extra (small waw)",
+    "reason": "لِيَسُـۥٓـُٔواْ has a small waw and madda that this copy of the text leaves out"
+  },
+  "324:4": {
+    "difference": "أَيۡدِيهِمۡ has 1 missing (hamza)",
+    "reason": "The hamza of أَيۡدِيهِمۡ is joined to its alef"
+  },
+  "341:7": {
+    "difference": "أَيۡدِيهِمۡ has 1 missing (hamza)",
+    "reason": "The hamza of أَيۡدِيهِمۡ is joined to its alef"
+  },
+  "387:3": {
+    "difference": "يَقۡتَتِلَانِ has 1 extra (letters)",
+    "reason": "The lam alef in يَقۡتَتِلَانِ is drawn in two pieces"
+  },
+  "480:13": {
+    "difference": "وَٱسۡجُدُواْۤ has 1 extra (sajda bar)",
+    "reason": "The bar over the words of sajda is drawn in two pieces"
+  }
+}

@@ -1,0 +1,60 @@
+main { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 64px; padding-block: 56px 40px; }
+.contents { position: sticky; top: 32px; align-self: start; font-size: 15px; }
+.contents p { font-weight: 600; margin-bottom: 8px; }
+.contents ul { list-style: none; margin: 0; padding: 0; }
+.contents a { display: block; padding-block: 5px; color: var(--soft); text-decoration: none; }
+.contents a:hover { color: var(--text); text-decoration: underline; }
+
+.text { max-width: 860px; }
+section { margin-top: 72px; }
+h3 { margin: 36px 0 8px; }
+.text ul, .text ol { max-width: 68ch; padding-inline-start: 22px; margin-block: 16px; }
+.text li { margin-bottom: 8px; }
+.scroll { overflow-x: auto; margin-block: 16px 20px; }
+.scroll table { min-width: 520px; }
+.formats tbody th { width: 16%; }
+.formats td:nth-child(2) { width: 26%; }
+.fields th { width: 38%; }
+.columns th { width: 28%; }
+.columns th:nth-child(2) { width: 11%; }
+.columns th:last-child { width: auto; }
+[lang="ar"] { font-size: 1.15em; }
+
+.figure { margin: 28px 0; }
+.figure .choice { flex-wrap: wrap; margin-bottom: 16px; }
+.figure svg, .example iframe {
+  display: block; background: #fff; border: 1px solid var(--edge); border-radius: var(--round);
+}
+.figure svg { width: 100%; max-width: 480px; height: auto; }
+.figure figcaption { margin-top: 12px; max-width: 68ch; }
+#boxes .one { fill: #cfe6ff; }
+#boxes .two { fill: #ffe3c2; }
+#boxes .svgs { fill-opacity: 0.6; }
+#boxes .ornament { fill: #75787b; }
+
+.example { margin-block: 20px 28px; }
+/* a little higher than a page, so that it never needs to be scrolled */
+.example iframe { width: 100%; max-width: 480px; aspect-ratio: 345 / 552; }
+.example.tall iframe { max-width: 360px; aspect-ratio: 9 / 19; }
+.example pre { max-height: 460px; }
+.example .open { margin-block: 10px 0; font-size: 15px; }
+
+@media (max-width: 960px) {
+  main { grid-template-columns: minmax(0, 1fr); padding-top: 36px; }
+  .contents {
+    position: static; margin-bottom: 36px; padding: 16px 20px;
+    background: var(--pale); border: 1px solid var(--edge); border-radius: var(--round);
+  }
+  .contents ul { columns: 2 200px; }
+}
+@media (max-width: 520px) {
+  /* the description goes below the name, because there is no room next to it */
+  .scroll .columns { min-width: 0; }
+  .columns thead { display: none; }
+  .columns tbody tr { display: block; padding-block: 10px; border-bottom: 1px solid var(--edge); }
+  .columns tbody th, .columns tbody td { display: inline; padding: 0; border: 0; }
+  .columns tbody td:nth-child(2) { margin-inline-start: 10px; color: var(--soft); }
+  .columns tbody td:last-child { display: block; margin-top: 4px; }
+  .figure .choice { gap: 8px; }
+  .figure .choice button { border-radius: var(--round); margin: 0; }
+}

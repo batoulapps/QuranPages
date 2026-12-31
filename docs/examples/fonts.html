@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>A page set in the fonts</title>
+<style>
+  body { margin: 0; }
+  #page {
+    /* the fonts are 20.48 high on a page that is as wide as --width */
+    font-size: calc(100vw * 20.48 / var(--width));
+    position: relative;
+    height: calc(1em * var(--height) / 20.48);
+    isolation: isolate;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .line {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(1em * var(--y) / 20.48);
+    line-height: calc(1em * var(--line-height) / 20.48);
+    text-align: center;
+    white-space: nowrap;
+    direction: rtl;
+    unicode-bidi: bidi-override;
+  }
+  .line span { cursor: pointer; }
+  /* the frame of a surah title is a character too, in the middle of a box of this size */
+  .frame {
+    color: #75787b;
+    inset-inline: calc(1em * var(--x) / 20.48) auto;
+    width: calc(1em * 331.89 / 20.48);
+    --line-height: 37.09;
+  }
+  /* behind the text of the whole page, so that no letters are covered */
+  .highlight {
+    position: absolute;
+    z-index: -1;
+    left: calc(1em * var(--x) / 20.48);
+    top: calc(1em * var(--y) / 20.48);
+    width: calc(1em * var(--box-width) / 20.48);
+    height: calc(1em * var(--line-height) / 20.48);
+    background: #e0f3e1;
+  }
+  .highlight.word { background: #a5dcaa; }
+</style>
+<div id="page"></div>
+<script type="module">
+  const number = new URLSearchParams(location.search).get("page") ?? "50";
+  const file = await fetch(`../output/${number.padStart(3, "0")}/page.json`);
+  const data = await file.json();
+  const lines = data.lines.filter((line) => line.svg);
+
+  // one font for the words, and another for the surah titles and basmalas
+  const fonts = new Set([data.font, ...lines.map((line) => line.font ?? data.font)]);
+  await Promise.all([...fonts].map(async (name) => {
+    const font = new FontFace(name, `url("../fonts/woff2/${name}.woff2")`);
+    document.fonts.add(await font.load());
+  }));
+
+  const page = document.getElementById("page");
+  page.style.setProperty("--width", data.width);
+  page.style.setProperty("--height", data.height);
+  page.style.fontFamily = data.font;
+
+  for (const line of lines) {
+    if (line.frame_x) {
+      const frame = document.createElement("div");
+      frame.className = "line frame";
+      frame.style.setProperty("--x", line.frame_x);
+      frame.style.setProperty("--y", line.frame_y);
+      frame.style.fontFamily = line.font;
+      frame.textContent = "\ue200";
+      page.append(frame);
+    }
+    const row = document.createElement("div");
+    row.className = "line";
+    row.style.setProperty("--y", line.y);
+    row.style.setProperty("--line-height", line.height);
+    if (line.type !== "text") {
+      row.style.fontFamily = line.font;
+      row.textContent = line.code; // one character for the whole line
+    }
+    for (const ayah of line.ayahs ?? []) {
+      const { surah, number, words, marker } = ayah;
+      const addPart = (code, label, word) => {
+        const part = document.createElement("span");
+        part.textContent = code;
+        part.role = "img"; // the character itself means nothing to a screen reader
+        part.ariaLabel = label;
+        part.addEventListener("click", () => highlight(ayah, word));
+        row.append(part);
+      };
+      for (const word of words) addPart(word.code, word.text, word);
+      if (marker) addPart(marker.code, `${surah}:${number}`);
+    }
+    page.append(row);
+  }
+
+  // the boxes are those of the SVGs, so they are the same in all formats
+  function addBox(line, { x, width }, kind) {
+    const box = document.createElement("div");
+    box.className = `highlight ${kind}`;
+    box.style.setProperty("--x", x);
+    box.style.setProperty("--y", line.y);
+    box.style.setProperty("--box-width", width);
+    box.style.setProperty("--line-height", line.height);
+    page.append(box);
+  }
+
+  function highlight(chosen, word) {
+    for (const box of page.querySelectorAll(".highlight")) box.remove();
+    for (const line of lines) {
+      for (const ayah of line.ayahs ?? []) {
+        if (ayah.surah !== chosen.surah || ayah.number !== chosen.number) continue;
+        addBox(line, ayah, "ayah");
+        if (ayah.words.includes(word)) addBox(line, word, "word");
+      }
+    }
+  }
+</script>

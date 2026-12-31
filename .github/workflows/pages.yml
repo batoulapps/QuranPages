@@ -1,0 +1,40 @@
+# This workflow puts the website together and publishes it with GitHub Pages
+
+name: Website
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# only the latest version has to be published
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Check that the finished files are the ones that were verified
+      run: |
+        sha256sum --check --quiet output/SHA256SUMS
+    - name: Put the website together
+      run: |
+        python3 build_site.py
+    - uses: actions/upload-pages-artifact@v5
+      with:
+        path: _site
+    - id: deployment
+      uses: actions/deploy-pages@v5

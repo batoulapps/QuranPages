@@ -1,0 +1,7 @@
+# the checks compare files byte by byte, so git must not change line endings
+* -text
+/output/** linguist-generated
+/docs/demo.json linguist-generated
+/docs/review.html linguist-generated
+/docs/original.svg linguist-generated
+/look_check/**/*.svg linguist-generated

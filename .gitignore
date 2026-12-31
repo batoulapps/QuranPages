@@ -1,0 +1,16 @@
+.nova/
+.pytest_cache/
+.vscode/
+__pycache__/
+venv/
+.idea/
+.DS_Store
+# made by the checks to look at, and not part of the finished files
+/output/letters.html
+/output/review.svg
+/output/*.png
+/output/*/debug.svg
+/_site/
+# the original drawings, which are too large for the repository
+/sources/1441-mushaf-hafs-ai.zip
+/sources/*.part

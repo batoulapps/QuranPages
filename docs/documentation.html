@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation - Quran Pages</title>
+<meta name="description" content="All files of Quran Pages, and how to build pages with the SVGs, the fonts and the data.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="documentation.css">
+<script type="module" src="documentation.js"></script>
+<script type="module" src="code.js"></script>
+</head>
+<body>
+<header class="site">
+<a class="name" href="./"><img src="icon.svg" alt="" width="22" height="28">Quran Pages</a>
+<nav aria-label="Site">
+<a href="./">About</a>
+<a href="documentation.html" aria-current="page">Docs</a>
+<a href="viewer.html">Viewer</a>
+<a href="verification.html">Verification</a>
+<a href="review.html">Review</a>
+<a href="https://github.com/batoulapps/QuranPages">GitHub</a>
+</nav>
+</header>
+<main>
+<nav class="contents" aria-label="On this page">
+<p>On this page</p>
+<ul>
+<li><a href="#files">Files</a></li>
+<li><a href="#positions">Sizes and positions</a></li>
+<li><a href="#pages">Building a page from its SVG</a></li>
+<li><a href="#lines">Building a page from lines</a></li>
+<li><a href="#fonts">Building a page with the fonts</a></li>
+<li><a href="#apps">Using the fonts in apps</a></li>
+<li><a href="#data">Page files</a></li>
+<li><a href="#surahs">Surah file</a></li>
+<li><a href="#database">Database</a></li>
+<li><a href="#exceptions">Exceptions</a></li>
+</ul>
+</nav>
+<div class="text">
+<h1>Documentation</h1>
+<p>Each of the 604 pages of Mushaf Al-Madinah is available as one SVG, as a separate SVG for each line, and as text in fonts where every word is one character. The data that goes with them says what is on each page and where.</p>
+<p>These are the main differences between the three:</p>
+<div class="scroll"><table class="formats">
+<thead><tr><th scope="col">Format</th><th scope="col">Download for a page</th><th scope="col">Choose it for</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#pages">Page SVG</a></th><td>about 225 KB</td><td>Showing and printing pages. This is the simplest one, and words and ayahs can still be highlighted and tapped.</td></tr>
+<tr><th scope="row"><a href="#lines">Line SVGs</a></th><td>about 200 KB</td><td>Moving lines apart to fill a tall screen, or showing only some of the lines.</td></tr>
+<tr><th scope="row"><a href="#fonts">Fonts</a></th><td>180 to 660 KB, for 13 pages</td><td>Coloring or hiding single words, and apps that have all pages. All fonts together are 29 MB, or 80 MB as OTF files for apps.</td></tr>
+</tbody>
+</table></div>
+<p class="note">The sizes of the SVGs are with gzip, which most web servers use. The fonts are compressed already.</p>
+
+<section id="files">
+<h2>Files</h2>
+<p>The finished files are in the <a href="https://github.com/batoulapps/QuranPages">GitHub repository</a>. This downloads all of them:</p>
+<div class="code"><p><span>Terminal</span><button type="button">Copy</button></p><pre><code>git clone --depth 1 https://github.com/batoulapps/QuranPages.git</code></pre></div>
+<p>Every page has its own folder, named after the page number with three digits. These are the files of page 50:</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">File</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>output/050/page.svg</code></th><td>The page, without its border and ornaments</td></tr>
+<tr><th scope="row"><code>output/050/1.svg</code> to <code>15.svg</code></th><td>Its lines, from top to bottom</td></tr>
+<tr><th scope="row"><code>output/050/page.html</code></th><td>The page as a web page that uses the fonts. It needs the <code>fonts</code> folder next to <code>output</code>.</td></tr>
+<tr><th scope="row"><code>output/050/page.json</code></th><td>Everything that is on the page, with its position. See <a href="#data">Page files</a>.</td></tr>
+</tbody>
+</table></div>
+<p>And these are for all pages:</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">File</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>output/ornaments/ayah.svg</code></th><td>The ornament around an ayah number, from the font that the King Fahd Complex publishes with its text</td></tr>
+<tr><th scope="row"><code>output/ornaments/ayah-filled.svg</code></th><td>The ornament of the printed pages. It is one solid shape that goes behind the number, so give it a light color.</td></tr>
+<tr><th scope="row"><code>output/ornaments/surah.svg</code></th><td>The frame around a surah title, from the same font as the outlined ornament</td></tr>
+<tr><th scope="row"><code>output/ornaments/surah-filled.svg</code></th><td>The frame of the printed pages. It is one solid shape too, with an opening for the title.</td></tr>
+<tr><th scope="row"><code>fonts/woff2/QuranPages-040-052.woff2</code></th><td>The words of pages 40 to 52. There are 47 of these, and the file name always has the first and last page.</td></tr>
+<tr><th scope="row"><code>fonts/woff2/QuranPages-Headings.woff2</code></th><td>The surah titles with their frame, and the basmalas</td></tr>
+<tr><th scope="row"><code>fonts/otf/</code></th><td>The same fonts as OTF files, for mobile and desktop apps</td></tr>
+<tr><th scope="row"><code>output/surah.json</code></th><td>The names of the surahs, and the page of every ayah. See <a href="#surahs">Surah file</a>.</td></tr>
+<tr><th scope="row"><code>output/quran.db</code></th><td>An SQLite database with the data of all pages, and text for searching. See <a href="#database">Database</a>.</td></tr>
+</tbody>
+</table></div>
+<p>You only need the files of the format you use. For a website that is usually the SVGs or the WOFF2 fonts, together with the page files and <code>surah.json</code>. An app needs the OTF fonts, and can use the database instead of the JSON files.</p>
+<h3>Where to put them</h3>
+<p>For a website, put the files on the same domain as your pages. From another domain, some of them don't load:</p>
+<ul>
+<li><strong>Ornaments.</strong> The examples draw them with <code>&lt;use></code>, which takes a drawing out of an SVG file and makes it part of your page, so that you can choose its color. Browsers only do this with files from the domain of the page. With a file from another domain, the ornament is just missing. You can then copy <code>&lt;svg id="ornament"></code> from the file into <code>&lt;defs></code> in your own SVG, and use <code>&lt;use href="#ornament"></code>. An <code>&lt;image></code> works from any domain too, but always has the color of the file.</li>
+<li><strong>Fonts and JSON files.</strong> These load from another domain only if its server allows that with an <code>Access-Control-Allow-Origin</code> header.</li>
+</ul>
+<p>Browsers also don't load the ornaments and JSON files for a page that you open from disk with a double click. To try one of the web examples below on your own computer, save it as <code>examples/page.html</code> in the folder of the repository. Then start a web server in that folder, and open <code>http://localhost:8000/examples/page.html</code>:</p>
+<div class="code"><p><span>Terminal</span><button type="button">Copy</button></p><pre><code>python3 -m http.server</code></pre></div>
+</section>
+
+<section id="positions">
+<h2>Sizes and positions</h2>
+<p>All positions are in the coordinates of the page SVG. A page is 345 wide and 550 high, and pages 1 and 2 are 235 by 235. <code>x</code> is counted from the left and <code>y</code> from the top, also for Arabic text.</p>
+<p>To use a position at another size, multiply it by the width of your page and divide it by 345. On a page that is 690 pixels wide, everything is twice as large.</p>
+<figure class="figure">
+<div class="choice" role="group" aria-label="What to mark on the page">
+<button type="button" data-show="lines" aria-pressed="false">Lines</button><button type="button" data-show="svgs" aria-pressed="false">Line SVGs</button><button type="button" data-show="ayahs" aria-pressed="true">Ayahs</button><button type="button" data-show="words" aria-pressed="false">Words</button><button type="button" data-show="ornaments" aria-pressed="false">Ornaments</button>
+</div>
+<svg id="boxes" viewBox="0 0 345 550" role="img" aria-label="Page 50 with the positions from its page file"></svg>
+<figcaption><span id="boxes-text" role="status"></span> <span class="note">This is <code>output/050/page.svg</code> with positions from <code>output/050/page.json</code>. The two colors only show where one ends and the next begins.</span></figcaption>
+</figure>
+<ul>
+<li>The boxes of words and ayahs are as high as their line, and the ones on a line touch each other. This makes them good for highlighting and for finding what was tapped.</li>
+<li>Letters and marks can reach out of their box. Put highlights behind the text, so they don't cover parts of other lines.</li>
+<li>An ayah has a separate box on each of its lines.</li>
+</ul>
+</section>
+
+<section id="pages">
+<h2>Building a page from its SVG</h2>
+<p>To show only the page, an image is enough:</p>
+<div class="code"><p><span>HTML</span><button type="button">Copy</button></p><pre><code>&lt;img src="output/050/page.svg" alt="Page 50"></code></pre></div>
+<p>For ornaments and highlights, put the page in an SVG of your own. The page file has all of the numbers:</p>
+<div class="code"><p><span>HTML</span><button type="button">Copy</button></p><pre><code>&lt;svg viewBox="0 0 345 550">
+  &lt;!-- a word: x and width of the word, y and height of its line -->
+  &lt;rect x="242.38" y="77.73" width="18.51" height="35.87" fill="#bfe8c1"/>
+  &lt;!-- an ornament: ornament_x and ornament_y of the ayah, and the size from the page -->
+  &lt;use href="output/ornaments/ayah.svg#ornament"
+       x="118" y="88.37" width="17.2" height="22.78"/>
+  &lt;!-- a surah title: frame_x and frame_y of its line. The size is always the same -->
+  &lt;use href="output/ornaments/surah.svg#frame"
+       x="5.17" y="5.77" width="331.89" height="37.09"/>
+  &lt;!-- the page comes last, so that it is in front -->
+  &lt;image href="output/050/page.svg" width="345" height="550"/>
+&lt;/svg></code></pre></div>
+<p>To find out what was tapped, first look for the line by its <code>y</code> and <code>height</code>, then for the ayah and word on it by their <code>x</code> and <code>width</code>.</p>
+<p>The example below does all of this for any page. Select a word in it.</p>
+<div class="example" data-file="examples/page.html" data-title="A page from its SVG"></div>
+<h3>Changing the color</h3>
+<p>An SVG in an <code>&lt;img></code> or <code>&lt;image></code> always keeps its own color. To change it, put the content of the file in your page and use CSS:</p>
+<div class="code"><p><span>CSS</span><button type="button">Copy</button></p><pre><code>svg path { fill: currentColor; }</code></pre></div>
+<p>The ornaments and frames can be colored without that. Set <code>fill</code> on the <code>&lt;use></code> element.</p>
+</section>
+
+<section id="lines">
+<h2>Building a page from lines</h2>
+<p>The SVG of a line has the same width as the page. Place it at <code>svg_y</code> with the height <code>svg_height</code>, both from the page file:</p>
+<div class="code"><p><span>HTML</span><button type="button">Copy</button></p><pre><code>&lt;svg viewBox="0 0 345 550">
+  &lt;image href="output/050/3.svg" y="79" width="345" height="50"/>
+  &lt;image href="output/050/4.svg" y="116" width="345" height="50"/>
+&lt;/svg></code></pre></div>
+<p>The SVGs of neighboring lines overlap, because marks reach above and below a line. So place each one at its own position, and don't stack them like paragraphs.</p>
+<p>In this example the lines are moved apart until they fill a screen that is taller than the page. The letters keep their size and proportions. Everything on a line moves by the same amount, including its ornaments and any highlights.</p>
+<div class="example tall" data-file="examples/lines.html" data-title="A page from its lines"></div>
+</section>
+
+<section id="fonts">
+<h2>Building a page with the fonts</h2>
+<p>Every word is one character in the font of its page. A line of the page is a line of text, made of the <code>code</code> of its words in the order of the page file:</p>
+<div class="code"><p><span>HTML</span><button type="button">Copy</button></p><pre><code>&lt;style>
+  @font-face {
+    font-family: QuranPages-040-052;
+    src: url("fonts/woff2/QuranPages-040-052.woff2");
+  }
+  .line {
+    font: 36px/1.7513 QuranPages-040-052;
+    text-align: center;
+    white-space: nowrap;
+    direction: rtl;
+    unicode-bidi: bidi-override;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+&lt;/style>
+&lt;div class="line">&amp;#xe530;&amp;#xe531;&amp;#xe532;&amp;#xe533;&amp;#xe534;&amp;#xe535;&amp;#xe536;&amp;#xe537;&amp;#xe538;&amp;#xe539;&amp;#xe53a;&amp;#xe53b;&amp;#xe53c;&lt;/div></code></pre></div>
+<ul>
+<li><strong>Size.</strong> The font size is 20.48 on a page that is 345 wide, or 5.94% of the width. On pages 1 and 2 it is 8.71% of the width.</li>
+<li><strong>Spacing.</strong> Don't put spaces or line breaks between the words, because the characters already have the right space. Center every line.</li>
+<li><strong>Direction.</strong> Browsers put these characters from left to right, even in a page with <code>dir="rtl"</code>. It takes both <code>direction</code> and <code>unicode-bidi</code> to change that.</li>
+<li><strong>Font smoothing.</strong> Without the last two properties, browsers on macOS draw the letters too thick.</li>
+<li><strong>Height.</strong> Lines are 1.7513em high, and 1.3602em on pages 1 and 2. If you place them yourself, use <code>y</code> and <code>height</code> from the page file.</li>
+</ul>
+<h3>Characters</h3>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Font</th><th scope="col">From</th><th scope="col">Characters</th></tr></thead>
+<tbody>
+<tr><th scope="row">Fonts of the pages</th><td><code>U+E000</code></td><td>Words, signs, and ayah numbers with their ornament, in reading order</td></tr>
+<tr><th scope="row">Fonts of the pages</th><td><code>U+F000</code></td><td>The same ayah numbers without the ornament, and just as wide</td></tr>
+<tr><th scope="row"><code>QuranPages-Headings</code></th><td><code>U+E000</code></td><td>The 114 surah titles, in order</td></tr>
+<tr><th scope="row"><code>QuranPages-Headings</code></th><td><code>U+E100</code></td><td>The three basmalas: the one of page 2, the usual one, and the one of surahs 95 and 97</td></tr>
+<tr><th scope="row"><code>QuranPages-Headings</code></th><td><code>U+E200</code></td><td>The outlined frame that goes around a surah title</td></tr>
+</tbody>
+</table></div>
+<p>Each font starts again at <code>U+E000</code>, so the same character is a different word in another font. The characters also have no meaning outside of these fonts. For screen readers, copying and searching, use the <code>text</code> of the word.</p>
+<p>In this example each word is an element of its own. The highlights use the same boxes as with the SVGs.</p>
+<div class="example" data-file="examples/fonts.html" data-title="A page with the fonts"></div>
+<h3>Ornaments in another color</h3>
+<p>An ayah number and its ornament are one character, so they have the same color. To give them different ones, use <code>plain_code</code> for the number, and place an SVG ornament at <code>ornament_x</code> and <code>ornament_y</code>.</p>
+<h3>Frames around surah titles</h3>
+<p>The frame is a character of its own, so it can have another color than the title. It belongs in the middle of a box that starts at <code>frame_x</code> and <code>frame_y</code> of the title and is 331.89 wide and 37.09 high. In CSS, that is an element of this width with <code>text-align: center</code>, and with the height as its <code>line-height</code>. You can also put a frame SVG in the same box. The titles of pages 1 and 2 don't have a frame, because on the original pages they are part of the page border.</p>
+</section>
+
+<section id="apps">
+<h2>Using the fonts in apps</h2>
+<p>Mobile and desktop apps need the files in <code>fonts/otf/</code>. They are the same fonts as the WOFF2 files, with the same characters and names, only not packed for the web. An app with all pages needs all 48 of them, which is 80 MB. For a part of the Quran, take the fonts of its pages and <code>QuranPages-Headings.otf</code>.</p>
+<ul>
+<li><strong>iOS.</strong> Add the files to the app and list them in <code>Info.plist</code> under <code>UIAppFonts</code>. The name to use in code is the file name without <code>.otf</code>, which is also the <code>font</code> in the page file.</li>
+<li><strong>Mac.</strong> The same, but in <code>Info.plist</code> set <code>ATSApplicationFontsPath</code> to the folder in the app's resources that has the fonts.</li>
+<li><strong>Android.</strong> Put the files in <code>assets/</code>, and load them with <code>Typeface.createFromAsset</code>. In <code>res/font/</code> they would need other names, because capital letters and hyphens aren't allowed there.</li>
+</ul>
+<p>This SwiftUI view draws any page from its page file:</p>
+<div class="example code-only" data-file="examples/QuranPageView.swift" data-title="Swift"></div>
+<div class="code"><p><span>Swift</span><button type="button">Copy</button></p><pre><code>let file = Bundle.main.url(forResource: "050", withExtension: "json")!
+let page = try JSONDecoder().decode(QuranPage.self, from: Data(contentsOf: file))
+QuranPageView(page: page)</code></pre></div>
+<p>With other frameworks, the steps are the same:</p>
+<ol>
+<li>Set the font size to 20.48 × the width of your page ÷ 345, or ÷ 235 for pages 1 and 2.</li>
+<li>Join the characters of a line. If the text goes from left to right, the last one has to be first.</li>
+<li>Draw it in the center of the page. The baseline is 8.07 below the middle of the line, which is at <code>y</code> + <code>height</code> ÷ 2.</li>
+</ol>
+</section>
+
+<section id="data">
+<h2>Page files</h2>
+<p><code>output/050/page.json</code> has the page, its lines, the ayahs on each line, and their words. This is part of it:</p>
+<div class="code"><p><span>JSON, from <code>output/050/page.json</code></span><button type="button">Copy</button></p><pre><code id="page-sample">{
+  "number": 50, "width": 345, "height": 550, "svg": "050/page.svg",
+  "font": "QuranPages-040-052", "ornament_width": 17.2, "ornament_height": 22.78,
+  "lines": [
+    {
+      "number": 1, "type": "title", "y": 6.0, "height": 35.87,
+      "svg": "050/1.svg", "svg_y": 10, "svg_height": 50,
+      "surah": 3, "font": "QuranPages-Headings", "code": "\ue002",
+      "frame_x": 5.17, "frame_y": 5.77
+    },
+    {
+      "number": 3, "type": "text", "y": 77.73, "height": 35.87,
+      "svg": "050/3.svg", "svg_y": 79, "svg_height": 50,
+      "ayahs": [
+        {
+          "surah": 3, "number": 1, "juz": 3, "x": 298.04, "width": 41.47,
+          "words": [
+            {
+              "position": 1, "type": "word", "text": "الٓمٓ",
+              "code": "\ue530", "x": 315.24, "width": 24.27
+            }
+          ],
+          "marker": {
+            "code": "\ue531", "plain_code": "\uf029", "x": 306.64, "y": 100.63,
+            "ornament_x": 298.04, "ornament_y": 88.29
+          }
+        }
+      ]
+    }
+  ]
+}</code></pre></div>
+<h3>Page</h3>
+<div class="scroll"><table class="fields">
+<tbody>
+<tr><th scope="row"><code>number</code></th><td>The page, from 1 to 604</td></tr>
+<tr><th scope="row"><code>width</code>, <code>height</code></th><td>The size that all positions belong to</td></tr>
+<tr><th scope="row"><code>svg</code></th><td>The SVG of the page, in <code>output/</code></td></tr>
+<tr><th scope="row"><code>font</code></th><td>The font of its words. The file is in <code>fonts/woff2/</code>, and in <code>fonts/otf/</code> for apps.</td></tr>
+<tr><th scope="row"><code>ornament_width</code>, <code>ornament_height</code></th><td>The size of all ornaments on the page, for both ornament SVGs. It is smaller on pages 1 and 2, and the same on all others.</td></tr>
+<tr><th scope="row"><code>lines</code></th><td>Its lines, from top to bottom</td></tr>
+</tbody>
+</table></div>
+<h3>Line</h3>
+<div class="scroll"><table class="fields">
+<tbody>
+<tr><th scope="row"><code>number</code></th><td>The line, starting at 1. The title of page 1 and 2 is line 0.</td></tr>
+<tr><th scope="row"><code>type</code></th><td><code>text</code>, <code>title</code> or <code>basmala</code></td></tr>
+<tr><th scope="row"><code>y</code>, <code>height</code></th><td>The box of the line, and of all words and ayahs on it</td></tr>
+<tr><th scope="row"><code>svg</code></th><td>The SVG of the line, in <code>output/</code></td></tr>
+<tr><th scope="row"><code>svg_y</code>, <code>svg_height</code></th><td>Where that SVG goes on the page. It is higher than the box, so that it has all marks of the line.</td></tr>
+<tr><th scope="row"><code>ayahs</code></th><td>The ayahs on the line, from right to left. Only for <code>text</code>.</td></tr>
+<tr><th scope="row"><code>surah</code>, <code>font</code>, <code>code</code></th><td>The surah, and the one character for the whole line. Only for <code>title</code> and <code>basmala</code>.</td></tr>
+<tr><th scope="row"><code>frame_x</code>, <code>frame_y</code></th><td>The top left corner of the frame around a surah title. All frames are 331.89 wide and 37.09 high. Only for <code>title</code>, and <code>null</code> on pages 1 and 2.</td></tr>
+</tbody>
+</table></div>
+<h3>Ayah</h3>
+<p>If an ayah continues on the next line, it is on both lines, each time with the words and the box of that line.</p>
+<div class="scroll"><table class="fields">
+<tbody>
+<tr><th scope="row"><code>surah</code>, <code>number</code></th><td>Which ayah it is</td></tr>
+<tr><th scope="row"><code>juz</code></th><td>The juz of the ayah, from 1 to 30. It is saved for each ayah because a juz can start in the middle of a page.</td></tr>
+<tr><th scope="row"><code>x</code>, <code>width</code></th><td>The box of the ayah on this line, with its ornament</td></tr>
+<tr><th scope="row"><code>words</code></th><td>Its words on this line, from right to left</td></tr>
+<tr><th scope="row"><code>marker</code></th><td>The ayah number. Only on the line where the ayah ends.</td></tr>
+</tbody>
+</table></div>
+<h3>Word</h3>
+<div class="scroll"><table class="fields">
+<tbody>
+<tr><th scope="row"><code>position</code></th><td>The place of the word in the ayah, starting at 1, or <code>null</code> for a sign</td></tr>
+<tr><th scope="row"><code>type</code></th><td><code>word</code>, or a sign: <code>quarter</code> (<span lang="ar">۞</span>) or <code>sajda</code> (<span lang="ar">۩</span>)</td></tr>
+<tr><th scope="row"><code>text</code></th><td>The word with its tashkeel</td></tr>
+<tr><th scope="row"><code>code</code></th><td>Its character in the font of the page</td></tr>
+<tr><th scope="row"><code>x</code>, <code>width</code></th><td>The box of the word</td></tr>
+</tbody>
+</table></div>
+<h3>Marker</h3>
+<div class="scroll"><table class="fields">
+<tbody>
+<tr><th scope="row"><code>code</code></th><td>The character of the number with its ornament</td></tr>
+<tr><th scope="row"><code>plain_code</code></th><td>The character of the number alone</td></tr>
+<tr><th scope="row"><code>x</code>, <code>y</code></th><td>The middle of the number</td></tr>
+<tr><th scope="row"><code>ornament_x</code>, <code>ornament_y</code></th><td>The top left corner of the ornament</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="surahs">
+<h2>Surah file</h2>
+<p><code>output/surah.json</code> is a list of the 114 surahs. It is 6 KB with gzip, and has what a menu of surahs or a search by ayah number needs.</p>
+<div class="scroll"><table class="fields">
+<tbody>
+<tr><th scope="row"><code>number</code></th><td>The surah, from 1 to 114</td></tr>
+<tr><th scope="row"><code>name_arabic</code>, <code>name_english</code>, <code>name_translation</code></th><td>Its names, such as <span lang="ar">البقرة</span>, Al-Baqara and The Cow</td></tr>
+<tr><th scope="row"><code>ayah_count</code></th><td>How many ayahs it has</td></tr>
+<tr><th scope="row"><code>page</code>, <code>juz</code></th><td>Where it starts</td></tr>
+<tr><th scope="row"><code>title_y</code></th><td>The middle of its title on that page, or <code>null</code> for surahs 1 and 2</td></tr>
+<tr><th scope="row"><code>ayah_pages</code></th><td>The page of each of its ayahs, in order</td></tr>
+</tbody>
+</table></div>
+<p>This gives the page of 2:255. The lists start at 0, so subtract 1 from both numbers:</p>
+<div class="code"><p><span>JavaScript</span><button type="button">Copy</button></p><pre><code>const surahs = await (await fetch("output/surah.json")).json();
+const page = surahs[2 - 1].ayah_pages[255 - 1]; // 42</code></pre></div>
+</section>
+
+<section id="database">
+<h2>Database</h2>
+<p><code>output/quran.db</code> has the data of the page files and the surah file, arranged so that most questions need only one table. It also has the text of whole ayahs, and plain text for searching.</p>
+<div class="scroll"><table class="tables">
+<thead><tr><th scope="col">Table</th><th scope="col">One row for each</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#table-surah"><code>surah</code></a></th><td>Surah</td></tr>
+<tr><th scope="row"><a href="#table-page"><code>page</code></a></th><td>Page</td></tr>
+<tr><th scope="row"><a href="#table-line"><code>line</code></a></th><td>Line, including surah titles and basmalas</td></tr>
+<tr><th scope="row"><a href="#table-ayah"><code>ayah</code></a></th><td>Ayah</td></tr>
+<tr><th scope="row"><a href="#table-word"><code>word</code></a></th><td>Word, sign or ayah number</td></tr>
+</tbody>
+</table></div>
+<p>Characters are saved as numbers in the columns <code>code</code> and <code>plain_code</code>. In SQLite, <code>char(code)</code> gives the character itself.</p>
+<h3 id="table-surah">Table <code>surah</code></h3>
+<p>For a menu of the surahs. The page of a single ayah is in the table <code>ayah</code>.</p>
+<div class="scroll"><table class="fields columns">
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>number</code></th><td>integer</td><td>The surah, from 1 to 114. Other tables call it <code>surah</code>.</td></tr>
+<tr><th scope="row"><code>name_arabic</code></th><td>text</td><td>Its name in Arabic, such as <span lang="ar">البقرة</span></td></tr>
+<tr><th scope="row"><code>name_english</code></th><td>text</td><td>Its name in English letters, such as Al-Baqara</td></tr>
+<tr><th scope="row"><code>name_translation</code></th><td>text</td><td>What the name means, such as The Cow</td></tr>
+<tr><th scope="row"><code>ayah_count</code></th><td>integer</td><td>How many ayahs it has</td></tr>
+<tr><th scope="row"><code>page</code></th><td>integer</td><td>The page it starts on</td></tr>
+<tr><th scope="row"><code>juz</code></th><td>integer</td><td>The juz it starts in</td></tr>
+</tbody>
+</table></div>
+<h3 id="table-page">Table <code>page</code></h3>
+<p>For the size of a page, its font and the size of its ornaments.</p>
+<div class="scroll"><table class="fields columns">
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>number</code></th><td>integer</td><td>The page, from 1 to 604. Other tables call it <code>page</code>. The SVG of page 50 is <code>output/050/page.svg</code>.</td></tr>
+<tr><th scope="row"><code>width</code>, <code>height</code></th><td>integer</td><td>The size of the page. All positions and sizes on the page are measured in this, from the top left corner.</td></tr>
+<tr><th scope="row"><code>font</code></th><td>text</td><td>The font that has the words and ayah numbers of the page. The file has this name in <code>fonts/woff2/</code>, and in <code>fonts/otf/</code> for apps.</td></tr>
+<tr><th scope="row"><code>ornament_width</code>, <code>ornament_height</code></th><td>real</td><td>The size of all ornaments on the page. It is smaller on pages 1 and 2, and the same on all others.</td></tr>
+</tbody>
+</table></div>
+<h3 id="table-line">Table <code>line</code></h3>
+<p>For placing the SVGs of the lines, and for the surah titles with their frames and the basmalas in the fonts.</p>
+<div class="scroll"><table class="fields columns">
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>page</code></th><td>integer</td><td>The page it is on</td></tr>
+<tr><th scope="row"><code>number</code></th><td>integer</td><td>The line on that page, starting at 1 from the top. The SVG of line 3 on page 50 is <code>output/050/3.svg</code>. The titles of pages 1 and 2 are line 0, which has no SVG.</td></tr>
+<tr><th scope="row"><code>type</code></th><td>text</td><td><code>text</code> for ayahs, <code>title</code> for the title of a surah, or <code>basmala</code></td></tr>
+<tr><th scope="row"><code>y</code>, <code>height</code></th><td>real</td><td>The top and height of the line. <code>NULL</code> for line 0.</td></tr>
+<tr><th scope="row"><code>svg_y</code></th><td>integer</td><td>Where to put the top of the SVG of the line on the page. These SVGs are as wide as the page and 50 high, which is higher than the line because some letters and marks reach out of it. <code>NULL</code> for line 0.</td></tr>
+<tr><th scope="row"><code>surah</code></th><td>integer</td><td>The surah that the title or basmala belongs to. <code>NULL</code> for lines of text.</td></tr>
+<tr><th scope="row"><code>code</code></th><td>integer</td><td>The one character that draws the whole title or basmala, in the font <code>QuranPages-Headings</code>. <code>NULL</code> for lines of text.</td></tr>
+<tr><th scope="row"><code>frame_x</code>, <code>frame_y</code></th><td>real</td><td>Where to put the top left corner of the frame around a surah title. All frames are 331.89 wide and 37.09 high. <code>NULL</code> for all other lines and for the titles of pages 1 and 2.</td></tr>
+</tbody>
+</table></div>
+<h3 id="table-ayah">Table <code>ayah</code></h3>
+<p>For the text of an ayah, for searching, for finding its page or juz, and for its ornament.</p>
+<div class="scroll"><table class="fields columns">
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>surah</code>, <code>number</code></th><td>integer</td><td>Which ayah it is. The table <code>word</code> calls the number <code>ayah</code>.</td></tr>
+<tr><th scope="row"><code>juz</code></th><td>integer</td><td>The juz it is in, from 1 to 30. A juz can start in the middle of a page.</td></tr>
+<tr><th scope="row"><code>page</code></th><td>integer</td><td>The page it is on. An ayah is never on two pages.</td></tr>
+<tr><th scope="row"><code>line</code></th><td>integer</td><td>The line that its number is on, which is its last one</td></tr>
+<tr><th scope="row"><code>text</code></th><td>text</td><td>The whole ayah with its tashkeel, for showing it as normal text</td></tr>
+<tr><th scope="row"><code>plain_text</code></th><td>text</td><td>The same ayah in the usual spelling and without tashkeel, for searching</td></tr>
+<tr><th scope="row"><code>plain_code</code></th><td>integer</td><td>The character that draws its number without the ornament, in the font of the page. The one with the ornament is in the table <code>word</code>.</td></tr>
+<tr><th scope="row"><code>ornament_x</code>, <code>ornament_y</code></th><td>real</td><td>Where to put the top left corner of an ornament SVG. Its size is in the table <code>page</code>.</td></tr>
+</tbody>
+</table></div>
+<h3 id="table-word">Table <code>word</code></h3>
+<p>For drawing the text with the fonts, for highlighting, and for finding what was tapped. Everything on a line of text has a row, and the boxes on a line touch each other.</p>
+<div class="scroll"><table class="fields columns">
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">What it is</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>id</code></th><td>integer</td><td>Sort by this to have a page or an ayah in reading order</td></tr>
+<tr><th scope="row"><code>page</code>, <code>line</code></th><td>integer</td><td>Where it is</td></tr>
+<tr><th scope="row"><code>surah</code>, <code>ayah</code></th><td>integer</td><td>The ayah it belongs to</td></tr>
+<tr><th scope="row"><code>position</code></th><td>integer</td><td>Which word of the ayah it is, starting at 1. <code>NULL</code> for signs and ayah numbers.</td></tr>
+<tr><th scope="row"><code>type</code></th><td>text</td><td><code>word</code>, <code>number</code> for the number at the end of an ayah, <code>quarter</code> for the sign <span lang="ar">۞</span>, or <code>sajda</code> for the sign <span lang="ar">۩</span></td></tr>
+<tr><th scope="row"><code>text</code></th><td>text</td><td>The word with its tashkeel, the sign, or the number in Arabic digits, such as <span lang="ar">٢٥٥</span></td></tr>
+<tr><th scope="row"><code>code</code></th><td>integer</td><td>The character that draws it in the font of the page. For a number, that is with the ornament.</td></tr>
+<tr><th scope="row"><code>x</code>, <code>y</code>, <code>width</code>, <code>height</code></th><td>real</td><td>Its box on the page. <code>y</code> and <code>height</code> are those of the line, so they are the same for all words on it.</td></tr>
+</tbody>
+</table></div>
+<h3>The word at a position</h3>
+<p>What was tapped on page 50, at 250 from the left and 90 from the top:</p>
+<div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT surah, ayah, position, text FROM word
+WHERE page = 50 AND 250 BETWEEN x AND x + width AND 90 BETWEEN y AND y + height;</code></pre></div>
+<h3>The boxes of an ayah</h3>
+<p>One box for each line, from the first word on it to the last:</p>
+<div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT page, line, min(x) AS x, y, max(x + width) - min(x) AS width, height
+FROM word WHERE surah = 2 AND ayah = 255
+GROUP BY line ORDER BY line;</code></pre></div>
+<h3>The characters of a page, for the fonts</h3>
+<p>The words, signs and ayah numbers of page 50, in the font of the page:</p>
+<div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT line, char(code) AS character, text FROM word WHERE page = 50 ORDER BY id;</code></pre></div>
+<p>And its surah titles and basmalas, in <code>QuranPages-Headings</code>:</p>
+<div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT number, type, char(code) AS character FROM line
+WHERE page = 50 AND type != 'text';</code></pre></div>
+<h3>Searching</h3>
+<p><code>plain_text</code> has the usual spelling without tashkeel, which is what people type:</p>
+<div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT surah, number, page, text FROM ayah WHERE plain_text LIKE '%الحي القيوم%';</code></pre></div>
+<h3>Where a juz starts</h3>
+<div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT surah, number, page FROM ayah WHERE juz = 30 ORDER BY surah, number LIMIT 1;</code></pre></div>
+<h3>An image of an ayah</h3>
+<p>This Python script uses the database and a page SVG to save any ayah as an image, with its lines highlighted. Run it in the folder of the repository. It needs nothing else to be installed.</p>
+<div class="example code-only" data-file="examples/ayah.py" data-title="Python"></div>
+</section>
+
+<section id="exceptions">
+<h2>Exceptions</h2>
+<ul>
+<li><strong>Pages 1 and 2</strong> have their own size, and 7 lines instead of 15. Their surah titles are part of the printed frame and not in the SVGs. The data has them as line 0, with <code>null</code> for the position and SVG. The fonts do have these titles.</li>
+<li><strong>Some pages have fewer than 15 lines of text,</strong> because surah titles and basmalas are lines too. Surah 9 has no basmala. In surah 1 the basmala is the first ayah, so it is a line of text with words.</li>
+<li><strong>Basmalas in the fonts</strong> are in the same place on every page. In the printed copy, and so in the SVGs, some are a little to the side, by up to 1.2% of the width of the page.</li>
+<li><strong>Words of sajda</strong> have a line above them that can be much longer than the word. That line is outside of the box.</li>
+<li><strong>The plain text of 24:33</strong> is corrected in the database. The download of the King Fahd Complex has <span lang="ar">يكرهن</span> there, where it should be <span lang="ar">يكرههن</span>, as in the marked text.</li>
+</ul>
+</section>
+</div>
+</main>
+<footer class="end">
+<p>The pages and the text are the work of the King Fahd Complex. The scripts and word data have the <a href="https://github.com/batoulapps/QuranPages/blob/main/LICENSE">MIT license</a>.</p>
+<p><a href="./">About</a> <a href="documentation.html">Docs</a> <a href="viewer.html">Viewer</a> <a href="verification.html">Verification</a> <a href="review.html">Review</a> <a href="https://github.com/batoulapps/QuranPages">GitHub</a></p>
+</footer>
+</body>
+</html>

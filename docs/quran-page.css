@@ -1,0 +1,48 @@
+/* a page of the Quran, drawn by quran-page.js */
+.sheet {
+  position: relative; container-type: inline-size; aspect-ratio: 345 / 550;
+  background: var(--back); overflow: hidden;
+}
+.quran-page {
+  position: absolute; inset: 0; margin: auto; width: calc(100% * var(--part));
+  height: fit-content; fill: currentColor;
+}
+svg.quran-page { display: block; aspect-ratio: auto; }
+.quran-page path { fill: inherit; }
+.words {
+  /* the sheet is 345 units wide unless it says something else, and the font 20.48 high */
+  font-size: calc(100cqw * 20.48 / var(--wide, 345)); line-height: var(--pitch); width: var(--width);
+  /* browsers would put the words from left to right without these */
+  direction: rtl; unicode-bidi: bidi-override;
+  /* browsers on macOS would draw the strokes thicker than they are without these */
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.row { height: var(--pitch); text-align: center; white-space: nowrap; }
+.row span { unicode-bidi: inherit; position: relative; }
+/* Letters reach into the lines above and below. So a word is marked behind the text of the
+   whole page, by setting --mark, because its own background would cover those letters. */
+.words { isolation: isolate; }
+.ornament { pointer-events: none; fill: var(--ornament, inherit); }
+.row span::after {
+  content: ""; position: absolute; inset: -0.01em -0.02em; z-index: -2; pointer-events: none;
+  background: var(--mark, none); border-radius: var(--mark-round, 0);
+}
+/* An ornament is wider than its character, by another amount on each side for every number.
+   So it is marked in its place on the page instead. The fonts are 1.7515em high. */
+.row { position: relative; }
+.row .marker { position: static; }
+.row .marker::after {
+  inset: calc(50% - 0.876em) auto auto calc(1em * var(--x) - 0.02em);
+  width: calc(1em * var(--ornament-width) + 0.04em); height: 1.752em;
+}
+/* the frame around a surah title */
+.frame { pointer-events: none; fill: #75787b; color: #75787b; }
+.row .frame { position: absolute; text-align: center; -webkit-user-select: none; user-select: none; }
+.row.above { position: absolute; inset-inline: 0; bottom: calc(100% - 0.572em); }
+.colored .color0 { color: var(--c0); fill: var(--c0); }
+.colored .color1 { color: var(--c1); fill: var(--c1); }
+.colored .color2 { color: var(--c2); fill: var(--c2); }
+.colored .color3 { color: var(--c3); fill: var(--c3); }
+.colored .color4 { color: var(--c4); fill: var(--c4); }
+.colored .color5 { color: var(--c5); fill: var(--c5); }
+.area, .number { fill: transparent; }

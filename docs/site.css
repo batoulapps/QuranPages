@@ -1,0 +1,114 @@
+/* shared by every page of the site */
+:root {
+  color-scheme: light dark;
+  --back: light-dark(#fff, #101512);
+  --text: light-dark(#1b211d, #e8efe9);
+  --soft: light-dark(#536058, #a3b1a7);
+  --accent: light-dark(#1b5e3a, #9bdcb1);
+  --green: light-dark(#bfe8c1, #1f3d2a);
+  --highlight: light-dark(#e0f3e1, #1a3223);
+  --pale: light-dark(#f2f8f2, #161e19);
+  --edge: light-dark(#d8e2d9, #2d3a31);
+  --round: 8px;
+  /* the space next to the content, which is up to 1200px wide */
+  --side: max(20px, (100vw - 1200px) / 2);
+  /* the page is always blue and a font is always orange */
+  --page: light-dark(#0b57a4, #8cc4ff);
+  --font: light-dark(#a84300, #ffab66);
+  --bad: light-dark(#b3200f, #ff9a87);
+  /* quiet colors that are as dark as each other, for lines and words */
+  --c0: light-dark(oklch(0.4 0.09 155), oklch(0.85 0.08 155));
+  --c1: light-dark(oklch(0.42 0.11 40), oklch(0.85 0.08 40));
+  --c2: light-dark(oklch(0.4 0.11 255), oklch(0.85 0.08 255));
+  --c3: light-dark(oklch(0.42 0.09 95), oklch(0.86 0.09 95));
+  --c4: light-dark(oklch(0.4 0.11 325), oklch(0.85 0.08 325));
+  --c5: light-dark(oklch(0.41 0.08 205), oklch(0.86 0.07 205));
+}
+*, ::before, ::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 24px; }
+body {
+  margin: 0; background: var(--back); color: var(--text); overflow-x: clip;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+.site, main, footer { padding-inline: var(--side); }
+.site {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0 28px; min-height: 64px; border-bottom: 1px solid var(--edge);
+}
+.site nav { display: flex; gap: 0 28px; }
+.site a { color: var(--soft); text-decoration: none; padding-block: 10px; }
+.site .name {
+  display: flex; align-items: center; gap: 12px; color: var(--text);
+  font-size: 18px; font-weight: 650; letter-spacing: -0.01em;
+}
+.site a:hover { color: var(--text); }
+.site nav [aria-current] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
+h1, h2, h3 { text-wrap: balance; font-weight: 680; }
+h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 16px; }
+h2 { font-size: clamp(24px, 2.8vw, 32px); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 10px; }
+h3 { font-size: 18px; line-height: 1.35; letter-spacing: -0.005em; margin: 0; }
+p { margin: 0 0 12px; max-width: 68ch; }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+code { font: 0.9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.note { color: var(--soft); font-size: 15px; }
+/* from the text download of the King Fahd Complex. build_site.py puts it here */
+@font-face { font-family: "Text"; src: url("text.ttf"); font-display: swap; }
+[lang="ar"] {
+  font-family: "Text", "Scheherazade New", "Geeza Pro", serif;
+}
+button, select, input { font: inherit; color: inherit; }
+button, .button, select, input:not([type="range"], [type="checkbox"]) {
+  min-height: 44px; background: var(--back); border: 1px solid light-dark(#a9b8ac, #4c5d51);
+  border-radius: var(--round); padding: 8px 16px;
+}
+button, .button { cursor: pointer; font-weight: 550; }
+.button { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
+.button.main { background: var(--accent); border-color: var(--accent); color: var(--back); }
+.button.main:hover { background: light-dark(#144a2d, #b9ebc9); }
+button:hover:not(:disabled, [aria-pressed="true"]), .button:not(.main):hover { background: light-dark(#e4f2e5, #22312a); }
+button:disabled { opacity: 0.45; cursor: default; }
+input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+input[type="range"] { width: 100%; height: 44px; margin: 0; }
+/* buttons of which one is chosen */
+.choice { display: flex; }
+.choice button { border-radius: 0; margin-inline-start: -1px; }
+.choice button:first-child { border-radius: var(--round) 0 0 var(--round); margin: 0; }
+.choice button:last-child { border-radius: 0 var(--round) var(--round) 0; }
+.choice [aria-pressed="true"] { background: var(--accent); color: var(--back); border-color: var(--accent); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: start; vertical-align: top; padding: 12px 24px 12px 0; border-bottom: 1px solid var(--edge); }
+tbody th { font-weight: 600; width: 34%; }
+thead { color: var(--soft); font-size: 14px; }
+thead th { font-weight: 500; }
+.code { margin-block: 20px; border-radius: var(--round); overflow: hidden; background: #14251b; color: #e2efe5; }
+.code p {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: none; margin: 0;
+  padding: 6px 8px 6px 18px; border-bottom: 1px solid #2c4636; font-size: 13.5px; color: #a9c4b1;
+}
+.code pre { margin: 0; padding: 14px 18px 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+.code pre code { font-size: inherit; overflow-wrap: normal; }
+.code button { min-height: 32px; padding: 2px 12px; font-size: 13px; background: none; color: #e2efe5; border-color: #3d5a49; }
+.code button:hover:not(:disabled) { background: #22392c; }
+.code :focus-visible { outline-color: #9bdcb1; }
+.end {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px;
+  margin-top: 56px; padding-block: 32px 48px; border-top: 1px solid var(--edge); color: var(--soft); font-size: 15px;
+}
+.end p { margin: 0; }
+.end a { color: inherit; }
+.end p:last-child a + a { margin-inline-start: 20px; }
+@media (max-width: 640px) {
+  .site { padding-block: 8px 0; }
+  .site .name { flex-basis: 100%; padding-block: 6px 2px; }
+  .site nav { gap: 0 20px; }
+  th, td { padding-inline-end: 16px; }
+}
+@media (max-width: 420px) {
+  .site nav { flex-basis: 100%; justify-content: space-between; gap: 0 8px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; }
+}

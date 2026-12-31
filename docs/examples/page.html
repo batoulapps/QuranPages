@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>A page as one SVG</title>
+<style>
+  body { margin: 0; }
+  svg { display: block; width: 100%; max-height: 100vh; }
+  .ayah { fill: #e0f3e1; }
+  .word { fill: #a5dcaa; }
+  .frame { fill: #75787b; }
+</style>
+<svg id="page"></svg>
+<script type="module">
+  const number = new URLSearchParams(location.search).get("page") ?? "50";
+  const file = await fetch(`../output/${number.padStart(3, "0")}/page.json`);
+  const data = await file.json();
+
+  const page = document.getElementById("page");
+  const add = (name, attributes) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const key in attributes) node.setAttribute(key, attributes[key]);
+    page.append(node);
+    return node;
+  };
+  const isPart = (ayah, other) => ayah.surah === other?.surah && ayah.number === other.number;
+
+  // chosen is the ayah and word that were tapped last
+  function draw(chosen) {
+    page.replaceChildren();
+    page.setAttribute("viewBox", `0 0 ${data.width} ${data.height}`);
+
+    // the highlights are first, so that they are behind the letters
+    for (const { y, height, ayahs = [] } of data.lines) {
+      for (const ayah of ayahs) {
+        if (!isPart(ayah, chosen?.ayah)) continue;
+        add("rect", { class: "ayah", x: ayah.x, y, width: ayah.width, height });
+        const { word } = chosen;
+        if (ayah.words.includes(word)) {
+          add("rect", { class: "word", x: word.x, y, width: word.width, height });
+        }
+      }
+    }
+    for (const line of data.lines) {
+      if (!line.frame_x) continue; // only surah titles have a frame
+      add("use", {
+        class: "frame",
+        href: "../output/ornaments/surah.svg#frame",
+        x: line.frame_x,
+        y: line.frame_y,
+        width: 331.89, // all frames have this size
+        height: 37.09,
+      });
+    }
+    for (const ayah of data.lines.flatMap((line) => line.ayahs ?? [])) {
+      if (!ayah.marker) continue; // the ayah goes on with the next line
+      add("use", {
+        href: "../output/ornaments/ayah.svg#ornament",
+        x: ayah.marker.ornament_x,
+        y: ayah.marker.ornament_y,
+        width: data.ornament_width,
+        height: data.ornament_height,
+      });
+    }
+    add("image", { href: `../output/${data.svg}`, width: data.width, height: data.height });
+  }
+
+  page.addEventListener("click", (event) => {
+    // from the screen to the units of the page
+    const place = new DOMPoint(event.clientX, event.clientY);
+    const { x, y } = place.matrixTransform(page.getScreenCTM().inverse());
+    const isAt = (box) => x >= box.x && x < box.x + box.width;
+    const line = data.lines.find((line) => y >= line.y && y < line.y + line.height);
+    const ayah = line?.ayahs?.find(isAt);
+    draw(ayah && { ayah, word: ayah.words.find(isAt) });
+  });
+  draw();
+</script>

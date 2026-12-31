@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification - Quran Pages</title>
+<meta name="description" content="How the pages, lines and fonts are compared with the files of the King Fahd Complex, with page 50 as the example.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="quran-page.css">
+<link rel="stylesheet" href="verification.css">
+<script type="module" src="verification.js"></script>
+</head>
+<body>
+<header class="site">
+<a class="name" href="./"><img src="icon.svg" alt="" width="22" height="28">Quran Pages</a>
+<nav aria-label="Site">
+<a href="./">About</a>
+<a href="documentation.html">Docs</a>
+<a href="viewer.html">Viewer</a>
+<a href="verification.html" aria-current="page">Verification</a>
+<a href="review.html">Review</a>
+<a href="https://github.com/batoulapps/QuranPages">GitHub</a>
+</nav>
+</header>
+<main>
+<div class="opening">
+<h1>How the pages are verified</h1>
+<p>The King Fahd Complex publishes Illustrator files of the printed mushaf, and the text of the Quran as data. The pages, lines and fonts in this project are compared with the Illustrator files, and the words on them with the text.</p>
+<p>The checks run on all 604 pages. The sections below explain how each one works, with page 50 as the example.</p>
+</div>
+<table>
+<thead><tr><th scope="col">Check</th><th scope="col">Result for all 604 pages</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#original">Original page to finished page</a></th><td>The letters and tashkeel are the same, with nothing missing or added</td></tr>
+<tr><th scope="row"><a href="#text">Page to lines</a></th><td>Every letter and mark is on one line, and only one</td></tr>
+<tr><th scope="row"><a href="#text">Lines and the text</a></th><td>Every line has the letters and tashkeel of its text, except <a href="review.html#lines">8 lines that are drawn differently</a></td></tr>
+<tr><th scope="row"><a href="#words">Lines to words</a></th><td>Every word has the letters and tashkeel of its text, except on the same 8 lines</td></tr>
+<tr><th scope="row"><a href="#fonts">Page to fonts</a></th><td>The outlines differ by at most 0.0053% of the page width, less than a hundredth of the width of a dot</td></tr>
+<tr><th scope="row"><a href="#browser">Page in a browser</a></th><td>Differences are at most one pixel</td></tr>
+</tbody>
+</table>
+<p class="note">92 pairs of marks and the 114 surah titles can't be checked this way. They needed manual review, and <a href="review.html">are listed for further verification</a>.</p>
+
+<section id="original" class="beside">
+<div class="writeup">
+<h2>1. Original page and finished page</h2>
+<p>The Illustrator file also has a border, a page number and signs in the margin, which are left out of the finished page. The script looks for every letter, dot and mark of the original text in the finished page, and compares the outline and the position.</p>
+<p>It also checks that the finished page has nothing that isn't in the original, and that whatever was left out wasn't part of the text.</p>
+<div class="choice" id="original-view" role="group" aria-label="What to show">
+<button type="button" value="original" aria-pressed="false">Original</button>
+<button type="button" value="compared" aria-pressed="true">Compared</button>
+<button type="button" value="finished" aria-pressed="false">Finished</button>
+</div>
+<p class="result" id="original-result" role="status"></p>
+</div>
+<div class="paper" id="original-stage"></div>
+</section>
+
+<section id="text">
+<div class="writeup">
+<h2>2. Lines and the text</h2>
+<p>Letters and tashkeel often extend into the line above or below, so a page can't be cut straight across. Instead, each letter and mark is assigned to a line as a whole. One script checks that everything on the page is on exactly one line, with the same outline and in the same position.</p>
+<p>That doesn't show whether it is the right line. A dot on the wrong line can't be noticed on the whole page, because it is still in the same place. For this reason another script recognizes the letters, dots and tashkeel on each line and compares them with the text of that line. The example is line 11.</p>
+<p>Select a kind to highlight it on the line. Selecting a letter or mark on the line removes it, which makes the check fail.</p>
+</div>
+<p class="arabic" id="line-text" lang="ar" dir="rtl"></p>
+<div class="scroll"><div class="paper line" id="text-stage"></div></div>
+<div class="kinds" id="kinds"></div>
+<div class="answer"><p class="result" id="text-result" role="status"></p><button type="button" id="put-back" hidden>Put everything back</button></div>
+</section>
+
+<section id="words">
+<div class="writeup">
+<h2>3. Words</h2>
+<p>In the fonts every word is one character, so each letter and mark has to be assigned to a word. The script works out from the text how many groups of joined letters, dots and tashkeel a word has, and assigns them from right to left. If the first word has two groups of letters, it gets the first two on the line.</p>
+<p>If anything on the line is missing or left over, the script stops with an error. Select a word to see what was assigned to it.</p>
+</div>
+<div class="arabic pick" id="word-list" lang="ar" dir="rtl" role="group" aria-label="Words of line 11"></div>
+<div class="scroll"><div class="paper line" id="words-stage"></div></div>
+<p class="result" id="words-result" role="status"></p>
+</section>
+
+<section id="fonts" class="beside">
+<div class="writeup">
+<h2>4. Fonts</h2>
+<p>The outlines in the fonts are taken from the pages. The script sets each line in the font, and every point has to be within 0.006% of the page width from where it is on the page. The ayah numbers in the fonts have the ornament of the font that the Complex publishes with its text. Its outline is compared with that font, and its position with the filled ornament in the Illustrator files. The frames around the surah titles are checked in the same way.</p>
+<p>This is the word with the largest difference on line 11. The slider zooms in on the place where the outlines differ.</p>
+<label>Zoom <input type="range" id="zoom" min="0" max="100" value="0"></label>
+<div class="key"><span><i class="page"></i>only on the page</span><span><i class="font"></i>only in the font</span><span><i class="both"></i>in both</span></div>
+</div>
+<div class="paper" id="zoom-stage"></div>
+</section>
+
+<section id="browser" class="beside">
+<div class="writeup">
+<h2>5. Page in a browser</h2>
+<p>The last check compares screenshots of the finished files in Chrome. Here your browser shows the SVG of page 50 in blue, and the same page as text in the font in orange. The SVG has the ornaments added in their saved positions.</p>
+<div class="choice" id="browser-view" role="group" aria-label="How to compare">
+<button type="button" value="wipe" aria-pressed="true">Next to each other</button>
+<button type="button" value="over" aria-pressed="false">On top of each other</button>
+</div>
+<label id="wipe-label">Move the edge <input type="range" id="wipe" min="0" max="100" value="50"></label>
+<div class="key"><span><i class="page"></i>SVG</span><span><i class="font"></i>font</span><span id="both-key" hidden><i class="both"></i>both</span></div>
+<p>The basmala has the same position on every page in the fonts, but on the original pages the position varies by up to 1.2% of the page width. The script corrects for this before it compares them.</p>
+</div>
+<div class="sheet paper" id="browser-stage"></div>
+</section>
+
+<section>
+<div class="writeup">
+<h2>Testing and limits</h2>
+<p>To see whether the checks notice mistakes, the tests make some on purpose. Across the whole Quran, 24,160 letters and marks were moved to a neighboring line and 19,242 pairs of tashkeel were swapped, and the comparison with the text found every one of them. The other checks were tested on pages where a letter had moved by 0.03% of the page width, a dot was missing, a hole in a letter was filled or two words had switched places, and they reported those too.</p>
+<p>There are some things the scripts can't fully confirm. They recognize a letter by comparing it with the same letter in other words, and in 2,480 words this didn't work for every letter. For those words the check relies on the number of letter groups, dots and tashkeel, which all match the text. The browser comparison was only done in Chrome, so another browser could show small differences. The English surah names aren't on the original pages, so there was nothing to compare them with.</p>
+<p>The <a href="https://github.com/batoulapps/QuranPages/blob/main/verification.md">full documentation</a> describes every check, including the ones for the letters of each word and for the database, and how to run them yourself.</p>
+</div>
+</section>
+</main>
+<footer class="end">
+<p>The pages and the text are the work of the King Fahd Complex. The scripts and word data have the <a href="https://github.com/batoulapps/QuranPages/blob/main/LICENSE">MIT license</a>.</p>
+<p><a href="./">About</a> <a href="documentation.html">Docs</a> <a href="viewer.html">Viewer</a> <a href="verification.html">Verification</a> <a href="review.html">Review</a> <a href="https://github.com/batoulapps/QuranPages">GitHub</a></p>
+</footer></body>
+</html>

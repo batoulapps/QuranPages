@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>A page made of its lines</title>
+<style>
+  body { margin: 0; }
+  svg { display: block; width: 100%; height: 100vh; }
+  .frame { fill: #75787b; }
+</style>
+<svg id="page"></svg>
+<script type="module">
+  const number = new URLSearchParams(location.search).get("page") ?? "50";
+  const file = await fetch(`../output/${number.padStart(3, "0")}/page.json`);
+  const data = await file.json();
+  const lines = data.lines.filter((line) => line.svg);
+
+  const page = document.getElementById("page");
+  const add = (parent, name, attributes) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const key in attributes) node.setAttribute(key, attributes[key]);
+    parent.append(node);
+    return node;
+  };
+
+  for (const line of lines) {
+    // everything keeps its position on the page, and the group is moved
+    const group = add(page, "g", {});
+    if (line.frame_x) {
+      // around a surah title. All frames have this size
+      add(group, "use", {
+        class: "frame",
+        href: "../output/ornaments/surah.svg#frame",
+        x: line.frame_x,
+        y: line.frame_y,
+        width: 331.89,
+        height: 37.09,
+      });
+    }
+    for (const { marker } of line.ayahs ?? []) {
+      if (!marker) continue; // the ayah goes on with the next line
+      add(group, "use", {
+        href: "../output/ornaments/ayah.svg#ornament",
+        x: marker.ornament_x,
+        y: marker.ornament_y,
+        width: data.ornament_width,
+        height: data.ornament_height,
+      });
+    }
+    add(group, "image", {
+      href: `../output/${line.svg}`,
+      y: line.svg_y,
+      width: data.width,
+      height: line.svg_height,
+    });
+  }
+
+  // On a screen that is taller than the page, the lines share the extra space.
+  function fit() {
+    const height = Math.max(data.height, (data.width * innerHeight) / innerWidth);
+    const space = (height - data.height) / (lines.length - 1);
+    page.setAttribute("viewBox", `0 0 ${data.width} ${height}`);
+    [...page.children].forEach((group, i) => {
+      group.setAttribute("transform", `translate(0 ${i * space})`);
+    });
+  }
+  addEventListener("resize", fit);
+  fit();
+</script>

@@ -1,0 +1,84 @@
+main { padding-block: 0 40px; }
+section { padding-top: 88px; }
+section > p { margin-bottom: 20px; }
+
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px 72px;
+  margin-inline: calc(-1 * var(--side)); padding: 64px var(--side);
+  background: var(--pale); border-bottom: 1px solid var(--edge);
+}
+.hero h1 { font-size: clamp(36px, 5.2vw, 64px); line-height: 1.04; letter-spacing: -0.03em; margin-bottom: 20px; }
+.lead { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; max-width: 56ch; color: var(--soft); }
+.hero .actions { margin-block: 28px 20px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+/* the green border of the printed page */
+.leaf {
+  display: block; background: #fff; border: 12px solid #bfe8c1; padding: 14px 10px;
+  box-shadow: 0 1px 2px #0c2a1a26, 0 18px 40px -18px #0c2a1a59;
+}
+.leaf svg { display: block; height: min(560px, 72vh); width: auto; }
+
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin-top: 16px; }
+.columns p { font-size: 17px; }
+
+.formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; margin-block: 28px; }
+.formats .sheet { border: 1px solid var(--edge); border-radius: var(--round); margin-bottom: 20px; }
+.formats p { margin-block: 6px; color: var(--soft); }
+.sheet.small { aspect-ratio: 1; --wide: 235; }
+
+.example {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 56px; align-items: center;
+  padding-block: 56px; border-top: 1px solid var(--edge);
+}
+.example:first-of-type { margin-top: 32px; }
+.example h3 { font-size: 24px; letter-spacing: -0.015em; margin-bottom: 8px; }
+.example .stage {
+  background: var(--pale); border: 1px solid var(--edge); border-radius: var(--round);
+  padding: clamp(12px, 3vw, 32px);
+}
+.example .sheet { border-radius: 4px; box-shadow: 0 1px 3px #0c2a1a2e; aspect-ratio: 345 / 330; }
+.example .sheet.small { aspect-ratio: 1; max-width: 440px; margin-inline: auto; }
+.example .actions { margin-block: 16px; }
+.find { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 16px 12px; }
+.find input[aria-invalid="true"] { border-color: var(--bad); }
+.result { font-weight: 600; min-height: 1.6em; }
+.slide { white-space: nowrap; display: flex; align-items: center; gap: 14px; margin-block: 8px; }
+.example .choice { margin-block: 16px; }
+
+#start .code { max-width: 760px; }
+#start table { margin-block: 28px; }
+
+#ayah-stage .word, #ayah-stage .marker, #memorize-stage [data-kind="word"], #line-stage .line { cursor: pointer; }
+#ayah-stage .chosen { --mark: var(--highlight); }
+#memorize-stage [data-kind="word"]:not(.shown) { color: transparent; --mark: light-dark(#dcefdc, var(--green)); --mark-round: 0.12em; }
+#memorize-stage .row span::after { inset: 0.05em; }
+#ornament-stage { aspect-ratio: 345 / 550; max-width: 400px; margin-inline: auto; background: none; box-shadow: none; display: grid; align-items: center; }
+#ornament-stage svg { display: block; width: 100%; background: #fff; border-radius: 4px; box-shadow: 0 1px 3px #0c2a1a2e; }
+/* the screen gets narrower instead of taller, so that nothing below it moves */
+#screen-stage { aspect-ratio: 345 / 550; max-width: 400px; margin-inline: auto; background: none; box-shadow: none; }
+#screen-stage .quran-page {
+  position: static; display: block; width: auto; height: 100%; margin-inline: auto;
+  background: var(--back); border-radius: 4px; outline: 1px solid var(--edge); outline-offset: -1px;
+}
+.slide output { min-width: 5ch; font-variant-numeric: tabular-nums; }
+#line-stage :is(.line, .ornament-line) { transition: opacity 0.2s; }
+#line-stage .faded { opacity: 0.22; }
+
+@media (max-width: 860px) {
+  section { padding-top: 64px; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 40px; }
+  .leaf { justify-self: center; }
+  .leaf svg { width: 100%; height: auto; max-width: 300px; }
+  .columns, .example { grid-template-columns: minmax(0, 1fr); }
+  /* the example comes right after its buttons, and the code after that */
+  .example { padding-block: 40px; gap: 0; }
+  .example > div:first-child { display: contents; }
+  .example .stage { order: 1; margin-top: 12px; }
+  .example .code { order: 2; }
+  .formats { grid-template-columns: minmax(0, 1fr); }
+  .formats .sheet { max-width: 400px; }
+}
+/* until an example is there */
+.sheet:empty::after {
+  content: "Loading"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--soft);
+}
