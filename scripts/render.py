@@ -15,9 +15,13 @@ import render_words
 
 
 def make_missing_pages():
+    surahs_file = positions.OUTPUT_DIR / "surah.json"
     try:
         positions.find_page_files(positions.OUTPUT_DIR)
     except FileNotFoundError:
+        optimize.optimize_pages()
+    # it is made after the pages, so it is missing if the first run was stopped
+    if not surahs_file.is_file():
         optimize.optimize_pages()
 
 

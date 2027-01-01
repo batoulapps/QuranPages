@@ -9,9 +9,7 @@ import shutil
 import sqlite3
 
 import get_sources
-import line_split
 import numpy as np
-import optimize
 import pypdf
 import pytest
 import read_ai
@@ -39,11 +37,6 @@ WORDS = render_words.load_words()
 @pytest.fixture(scope="module")
 def page_50():
     """A page with a title and a basmala, and white shapes behind the title."""
-    folder = verify_pages.OUTPUT_DIR
-    if not (folder / "050" / "page.svg").is_file():
-        optimize.optimize_pages()
-    if not (folder / "050" / "1.svg").is_file():
-        line_split.split_pages([50])
     return verify_pages.read_page(50)
 
 

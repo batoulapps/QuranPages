@@ -23,6 +23,7 @@ from functools import cache
 import optimize
 import read_ai
 import read_text
+from saving import save_text
 
 from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
@@ -180,7 +181,6 @@ def draw_character(character, box):
 
 
 def write_files():
-    ORNAMENTS_DIR.mkdir(exist_ok=True)
     drawings = {
         "ayah-filled": ("ornament", BOX, draw_filled()),
         "ayah": ("ornament", BOX, draw_outlined()),
@@ -196,4 +196,4 @@ def write_files():
             part=part,
             d=d,
         )
-        (ORNAMENTS_DIR / f"{name}.svg").write_text(svg, encoding="utf-8")
+        save_text(ORNAMENTS_DIR / f"{name}.svg", svg)

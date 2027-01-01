@@ -2,6 +2,9 @@
 
 The text and the ayah numbers are on layers of their own in those files. Everything else,
 such as the border and the page number, is left out.
+
+output/surah.json has the names of the surahs and where they start. It also gets the page of every
+ayah, so that a page can be found without the page files.
 """
 
 import json
@@ -16,7 +19,9 @@ from scour import scour
 from svgelements import Path as SvgPath
 
 import read_ai
+import read_text
 from paths import DATA_DIR, OUTPUT_DIR
+from saving import save_text
 
 SURAHS_FILE = DATA_DIR / "surah.json"
 
@@ -265,9 +270,7 @@ def process_page(page_number, surahs):
     set_ayah_numbers(doc)
     out_string = doc.toxml()
     doc.unlink()
-    page_dir = OUTPUT_DIR / f"{page_number:03}"
-    page_dir.mkdir(exist_ok=True)
-    (page_dir / "page.svg").write_text(out_string, encoding="utf-8")
+    save_text(OUTPUT_DIR / f"{page_number:03}" / "page.svg", out_string)
 
     if page_number in OPENING_PAGES:
         return []
@@ -279,6 +282,18 @@ def process_page(page_number, surahs):
             f"expected {len(starting)}"
         )
     return [surah | {"title_y": height} for surah, height in zip(starting, heights)]
+
+
+def write_surahs(surahs):
+    texts = read_text.read_text()
+    for surah in surahs:
+        surah.setdefault("title_y", None)  # the first two aren't in the SVGs
+        surah["ayah_pages"] = [
+            texts[f"{surah['number']}:{ayah}"].page
+            for ayah in range(1, surah["ayah_count"] + 1)
+        ]
+    rows = ",\n".join(f"  {json.dumps(surah, ensure_ascii=False)}" for surah in surahs)
+    save_text(OUTPUT_DIR / "surah.json", f"[\n{rows}\n]\n")
 
 
 def optimize_pages():
@@ -294,8 +309,7 @@ def optimize_pages():
     for surah in [surah for page_surahs in found for surah in page_surahs]:
         surahs[surah["number"] - 1] = surah
 
-    content = json.dumps(surahs, ensure_ascii=False)
-    (OUTPUT_DIR / "surah.json").write_text(content, encoding="utf-8")
+    write_surahs(surahs)
     print(f"Made {read_ai.PAGE_COUNT} pages")
 
 

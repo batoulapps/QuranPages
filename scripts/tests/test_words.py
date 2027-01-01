@@ -5,8 +5,6 @@ from itertools import groupby
 import build_db
 import build_pages
 import build_words
-import line_split
-import optimize
 import pytest
 import render_words
 import verify_fonts
@@ -124,7 +122,7 @@ def test_codes_are_in_reading_order_without_gaps():
     assert others == {2: 0xE100, 95: 0xE102, 97: 0xE102}
 
 
-def test_words_are_made_from_the_text_and_the_drawings(drawings):
+def test_words_are_made_from_the_text_and_the_drawings():
     # the first font, which has both kinds of pages. Run build_words.py if this fails
     pages = build_words.make_words(range(1, 14))
     made = build_words.write_words(pages).removesuffix("\n}\n")
@@ -155,19 +153,6 @@ def test_line_keeps_ayahs_and_markers_apart():
     )
 
 
-@pytest.fixture(scope="module")
-def drawings():
-    """Make the pages and lines if they aren't there yet."""
-    try:
-        build_db.positions.find_page_files(build_db.OUTPUT_DIR)
-    except FileNotFoundError:
-        optimize.optimize_pages()
-    if not (build_db.OUTPUT_DIR / "003" / "1.svg").is_file():
-        line_split.split_pages()
-    if not (build_db.OUTPUT_DIR / "003" / "page.json").is_file():
-        build_pages.build_pages()
-
-
 def test_boxes_next_to_an_ornament_make_room_for_it():
     # a word, a number that is narrower than its ornament, a word and another number
     widths, around = [30, 10, 20, 10], {1: (50, 72), 3: (25, 47)}
@@ -182,7 +167,7 @@ def test_words_are_numbered_without_the_signs():
     assert build_pages.number_words({"lines": lines}) == {(2, 26): [None, 1, 2, 3]}
 
 
-def test_database_can_be_asked_for_what_apps_need(drawings, tmp_path, monkeypatch):
+def test_database_can_be_asked_for_what_apps_need(tmp_path, monkeypatch):
     monkeypatch.setattr(build_db, "DATABASE_FILE", tmp_path / "quran.db")
     build_db.build_database()
     database = sqlite3.connect(tmp_path / "quran.db")
@@ -206,7 +191,7 @@ def test_database_can_be_asked_for_what_apps_need(drawings, tmp_path, monkeypatc
 
 
 @pytest.fixture(scope="module")
-def page_3(drawings):
+def page_3():
     fonts = {
         name: verify_fonts.open_font(name) for name in render_words.fonts_of_page(3)
     }

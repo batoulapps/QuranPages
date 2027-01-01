@@ -8,6 +8,7 @@ from typing import NamedTuple
 from xml.etree import ElementTree
 
 from paths import OUTPUT_DIR
+from saving import save_text
 
 PAGE_COUNT = 604
 ALL_PAGES = range(1, PAGE_COUNT + 1)
@@ -369,7 +370,7 @@ def process_page(page_number, debug=False):
         # the points along a curve can miss its edge by a little, so there is some room
         height = max(MIN_LINE_HEIGHT, floor(bottom - top) + 1, ceil(bottom + 0.1) - top)
         svg = render(shapes, f"0 {top} {width} {height}")
-        (page_dir / f"{number}.svg").write_text(svg, encoding="utf-8")
+        save_text(page_dir / f"{number}.svg", svg)
 
     if debug:
         colored = [
@@ -377,9 +378,9 @@ def process_page(page_number, debug=False):
             for n, shapes in lines.items()
         ]
         paths = "".join(re.sub(r"</?svg[^>]*>", "", svg) for svg in colored)
-        (page_dir / "debug.svg").write_text(
+        save_text(
+            page_dir / "debug.svg",
             f'<svg xmlns="{SVG_NAMESPACE}" viewBox="{root.get("viewBox")}">{paths}</svg>',
-            encoding="utf-8",
         )
 
 

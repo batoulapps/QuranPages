@@ -18,6 +18,7 @@ from multiprocessing import Pool
 import verify_text  # before numpy, because it limits numpy's threads
 import read_text
 import render_words
+from saving import save_text
 
 PAGES_PER_FONT = 13
 FIRST_CODE = 0xE000  # the start of the characters that have no meaning of their own
@@ -143,7 +144,7 @@ def make_words(page_numbers):
 
 def write_file():
     pages = make_words(range(1, verify_text.PAGE_COUNT + 1))
-    render_words.WORDS_FILE.write_text(write_words(pages), encoding="utf-8")
+    save_text(render_words.WORDS_FILE, write_words(pages))
     render_words.load_words.cache_clear()  # what was there before
 
 

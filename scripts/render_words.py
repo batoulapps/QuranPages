@@ -8,6 +8,7 @@ import optimize
 import positions
 from line_split import ALL_PAGES, page_number_argument
 from paths import APP_FONTS_DIR, DATA_DIR, FONTS_DIR, OUTPUT_DIR
+from saving import save_text
 
 WORDS_FILE = DATA_DIR / "words.json"
 
@@ -132,9 +133,7 @@ def render_page(page_number):
             render_line(line) for line in load_words()[page_number]["lines"]
         ),
     )
-    page_dir = OUTPUT_DIR / f"{page_number:03}"
-    page_dir.mkdir(exist_ok=True)
-    (page_dir / "page.html").write_text(html, encoding="utf-8")
+    save_text(OUTPUT_DIR / f"{page_number:03}" / "page.html", html)
 
 
 def render_pages(pages=ALL_PAGES):

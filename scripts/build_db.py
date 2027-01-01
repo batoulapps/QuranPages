@@ -11,6 +11,7 @@ import sqlite3
 import positions
 import read_text
 from paths import OUTPUT_DIR, ROOT_DIR
+from saving import new_file
 
 DATABASE_FILE = OUTPUT_DIR / "quran.db"
 
@@ -159,10 +160,12 @@ def read_rows():
 
 
 def build_database():
-    # written somewhere else first, so a failure doesn't leave half a database
-    temporary_file = DATABASE_FILE.with_suffix(".tmp")
-    temporary_file.unlink(missing_ok=True)
-    database = sqlite3.connect(temporary_file)
+    with new_file(DATABASE_FILE) as unfinished:
+        write_database(unfinished)
+
+
+def write_database(file):
+    database = sqlite3.connect(file)
     try:
         database.executescript(SCHEMA)
         for table, rows in read_rows().items():
@@ -179,7 +182,6 @@ def build_database():
         database.execute("VACUUM")
     finally:
         database.close()
-    temporary_file.replace(DATABASE_FILE)
 
 
 if __name__ == "__main__":

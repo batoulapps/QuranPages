@@ -26,6 +26,8 @@ python scripts/build_pages.py     # save what is on every page and where, e.g. o
 python scripts/build_db.py        # make output/quran.db
 ```
 
+A file is only replaced when the new one is complete, so a run can be stopped at any time. Some files are then new and others old, so run it again before using them.
+
 After a change, run `python scripts/verify.py` and commit `output/`, `fonts/` and `scripts/data/` together with it. `output/SHA256SUMS` lists the files that passed, and the website is only published when they are exactly the ones in the repository. With `--without-browser` the list stays as it was, because not everything was checked.
 
 

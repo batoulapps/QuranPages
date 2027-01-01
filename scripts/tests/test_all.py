@@ -1,20 +1,11 @@
 from xml.dom import minidom
 
-import build_pages
 import line_split
 import optimize
 import positions
 import pytest
 import read_ai
-import verify_lines
 from read_ai import Shape
-
-
-def test_all():
-    optimize.optimize_pages()
-    line_split.split_pages()
-    build_pages.write_surahs()  # optimize_pages only starts output/surah.json
-    assert verify_lines.verify() == {}
 
 
 def test_find_page_files_ignores_split_lines(tmp_path):

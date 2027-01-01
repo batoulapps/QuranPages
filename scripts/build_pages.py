@@ -9,8 +9,6 @@ The words of a line are next to each other in boxes, which have the width that t
 the fonts. Those are as high as the line. Letters can reach out of them. The only boxes that
 don't have the width of the fonts are next to an ornament, because it is wider than the space
 of the ayah number that it is around.
-
-output/surah.json gets the page of every ayah, so that a page can be found without the others.
 """
 
 import json
@@ -24,11 +22,11 @@ import positions
 import read_ai
 import read_text
 import render_words
+from saving import save_text
 
 from fontTools.ttLib import TTFont
 
 OUTPUT_DIR = positions.OUTPUT_DIR
-SURAHS_FILE = OUTPUT_DIR / "surah.json"
 
 
 @cache
@@ -190,20 +188,7 @@ def write_page(page_number, found):
     # every line of the page is on a line of its own
     rows = ",\n".join(f"  {to_json(line)}" for line in lines)
     file = OUTPUT_DIR / f"{page_number:03}" / "page.json"
-    file.write_text(f'{start}, "lines": [\n{rows}\n]}}\n', encoding="utf-8")
-
-
-def write_surahs():
-    surahs = json.loads(SURAHS_FILE.read_text(encoding="utf-8"))
-    texts = read_text.read_text()
-    for surah in surahs:
-        surah.setdefault("title_y", None)  # the first two aren't in the SVGs
-        surah["ayah_pages"] = [
-            texts[f"{surah['number']}:{ayah}"].page
-            for ayah in range(1, surah["ayah_count"] + 1)
-        ]
-    rows = ",\n".join(f"  {to_json(surah)}" for surah in surahs)
-    SURAHS_FILE.write_text(f"[\n{rows}\n]\n", encoding="utf-8")
+    save_text(file, f'{start}, "lines": [\n{rows}\n]}}\n')
 
 
 def build_pages():
@@ -212,7 +197,6 @@ def build_pages():
     found = positions.find_positions()
     with Pool() as pool:
         pool.starmap(write_page, found.items(), 4)
-    write_surahs()
 
 
 if __name__ == "__main__":

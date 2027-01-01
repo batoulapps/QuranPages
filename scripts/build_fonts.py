@@ -32,6 +32,7 @@ import read_text
 import render_words
 import verify_text
 from pixels import signed_area
+from saving import new_file
 
 import numpy as np
 from fontTools.fontBuilder import FontBuilder
@@ -347,10 +348,12 @@ def write_font(name, glyphs):
     builder.font.recalcTimestamp = False
     builder.font.flavor = "woff2"
     file = FONTS_DIR / f"{name}.woff2"
-    builder.save(file)
+    with new_file(file) as unfinished:
+        builder.save(unfinished)
     font = TTFont(file, recalcTimestamp=False)
     font.flavor = None
-    font.save(APP_FONTS_DIR / f"{name}.otf")
+    with new_file(APP_FONTS_DIR / f"{name}.otf") as unfinished:
+        font.save(unfinished)
 
 
 def glyphs_by_font(page_number):
@@ -380,8 +383,6 @@ def glyphs_by_font(page_number):
 
 def build_fonts():
     read_ai.check_file()  # before anything is written
-    for folder in (FONTS_DIR, APP_FONTS_DIR):
-        folder.mkdir(parents=True, exist_ok=True)
     fonts = defaultdict(list)
     with Pool() as pool:
         pages = range(1, verify_text.PAGE_COUNT + 1)
