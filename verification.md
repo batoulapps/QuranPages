@@ -167,11 +167,11 @@ All of them were reviewed on pictures of the Illustrator files, and they agree w
 - Every web page has to have the right words, in order, on the right lines and in the right fonts.
 - Every page file has to have those too, and the sizes and positions that the check works out again from the fonts and SVGs.
 - Every word has to be drawn in the middle of its box. The words of sajda are left out here, because the line above them continues over other words. The size and position of their boxes are still checked.
-- The page files are made again from the database, and there can't be any difference. Only the middle of the ayah numbers isn't in the database, so that is left out of the comparison.
+- The page files are made again from the database, and there can't be any difference. Only the middle of the ayah numbers isn't in the database, so that is left out of the comparison. The words, signs and ayah numbers of the database also have to be in the order they are read in.
 - The plain text for searching has to have the same consonants as the marked text, for every ayah. Some letters are left out, such as alif and hamza, because the mushaf often writes them in another way. Three ayahs differ in one more letter, and those are listed in the script. In 24:33 a letter is missing in the plain text that the Complex publishes (يكرهن instead of يكرههن). `read_text.py` corrects that word, and the check compares the corrected text.
 - Every ayah number has to be at the position that is saved for it, and is read there digit by digit.
 - The page number printed under each original page has to be the number of the file. The page and juz of each surah have to be those on the pages.
-- The names of the surahs have to have as many dots and hamzas as the drawn titles.
+- The Arabic names of the surahs have to be those in the Complex's text, and have as many dots and hamzas as the drawn titles. Surah 55 is the only one that is written differently: الرحمٰن there and الرحمن here, because the other names don't have marks either.
 
 
 ## How it looks in a browser

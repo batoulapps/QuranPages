@@ -6,6 +6,7 @@ import copy
 import json
 import re
 import shutil
+import sqlite3
 
 import get_sources
 import line_split
@@ -300,7 +301,21 @@ def test_database_check_notices_mistakes():
     assert "is another number" in check("word", number, text="٢")
     assert "has another width" in check("word", number, width=1.0)
     assert "a number in another place" in check("ayah", 0, line=2)
+    # the digit looks the same and has the same value, but is the one of Persian
+    assert "is another number" in check("word", number, text="\u06f1")
     assert "aren't numbered in order" in check("word", -1, id=100000)
+    # the number at the end of a line and the first word of the next one
+    rows = list(tables["word"])
+    first, second = rows[number], rows[number + 1]
+    assert first["line"] != second["line"]
+    rows[number : number + 2] = [
+        second | {"id": first["id"]},
+        first | {"id": second["id"]},
+    ]
+    swapped = tables | {"word": rows}
+    assert verify_outputs.check_database(swapped, pages, surahs, texts) == [
+        f"2 words aren't in order, from word {first['id']}"
+    ]
     fewer = tables | {"word": tables["word"][:-1]}
     assert verify_outputs.check_database(fewer, pages, surahs, texts)
 
@@ -544,16 +559,41 @@ def test_browser_check_notices_mistakes_in_files(page_50, name, tmp_path, monkey
         assert re.search(expected, " ".join(problems))
 
 
-def test_name_check_notices_another_spelling():
+def test_damaged_references_are_noticed(tmp_path):
+    file = tmp_path / "quran.db"
+    shutil.copyfile(verify_outputs.DATABASE_FILE, file)
+    database = sqlite3.connect(file)
+    database.execute("UPDATE word SET line = 99 WHERE id = 5")
+    database.commit()
+    database.close()
+    with pytest.raises(ValueError, match="rows that don't exist"):
+        verify_outputs.read_database(file)
+
+
+def test_name_check_notices_another_spelling(monkeypatch):
     surahs = json.loads(verify_outputs.SURAHS_FILE.read_text(encoding="utf-8"))
     assert verify_outputs.check_names(WORDS, surahs) == []
 
-    surahs[13]["name_arabic"] = "ابراهيم"
-    surahs[81]["name_arabic"] = "الإنفطار"
-    assert verify_outputs.check_names(WORDS, surahs) == [
-        "the name of surah 14 isn't as it is drawn",
-        "the name of surah 82 isn't as it is drawn",
-    ]
+    def check(number, name):
+        changed = copy.deepcopy(surahs)
+        changed[number - 1]["name_arabic"] = name
+        return verify_outputs.check_names(WORDS, changed)
+
+    for number, name in ((14, "ابراهيم"), (82, "الإنفطار")):
+        assert check(number, name) == [
+            f"surah {number} has another name in the text",
+            f"the name of surah {number} isn't as it is drawn",
+        ]
+    # the same letters in another order have the same dots
+    assert check(2, "البرقة") == ["surah 2 has another name in the text"]
+    # only the spelling that was chosen is right
+    assert check(55, "الرحمٰن")[0] == "surah 55 has another name in the text"
+    assert verify_outputs.check_names(WORDS, surahs[1:])
+
+    # a difference that isn't there, or isn't there anymore
+    for other in ({}, {55: ("الرحمان", "الرحمن")}, {2: ("البقره", "البقرة")}):
+        monkeypatch.setattr(verify_outputs, "OTHER_NAMES", other)
+        assert verify_outputs.check_names(WORDS, surahs)
 
 
 def test_letters_have_the_same_shape_without_dots():

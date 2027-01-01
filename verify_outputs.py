@@ -9,10 +9,12 @@ their own. This checks that nothing changed on the way:
 - every word is drawn in the box that is saved for it
 - the page files can be made again from the database, and only the middle of the ayah
   numbers isn't in it
+- the words, signs and ayah numbers of the database are in the order they are read in
 - the plain text of every ayah has the same consonants as the text with all of the marks
 - surah pages, titles and juz numbers are those in the original drawings, and each
   original is the page that its printed number says
-- the names of the surahs have as many dots and hamzas as the drawn titles
+- the names of the surahs are those of the King Fahd Complex, and have as many dots and
+  hamzas as the drawn titles
 """
 
 import argparse
@@ -58,6 +60,9 @@ OTHER_LETTERS = {
     "7:69": ("خلقبسطت", "خلقبصطت"),
     "21:88": ("كننجل", "كنجل"),  # one of them is only a mark
 }
+# {surah: (its name in the text of the Complex, ours)}. This is the only name there that has
+# a mark, and ours are all without
+OTHER_NAMES = {55: ("الرحمٰن", "الرحمن")}
 # how much larger the page number in the margin is than the ayah numbers
 PAGE_NUMBER_SIZE = 1.4
 # the smallest and largest a single dot of a title is, across and down
@@ -452,6 +457,8 @@ def read_database(file):
             ("ok",)
         ]:
             raise ValueError("the database is damaged")
+        if database.execute("PRAGMA foreign_key_check").fetchall():
+            raise ValueError("the database refers to rows that don't exist")
         names = database.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         return {
             name: [dict(row) for row in database.execute(f"SELECT * FROM {name}")]
@@ -508,7 +515,7 @@ def pages_of_database(tables):
             continue
         if key in numbers or place != (ayah["page"], ayah["line"]):
             raise ValueError(f"word {row['id']} is a number in another place")
-        if int(row["text"]) != key[1] or row["text"].isascii():
+        if row["text"] != arabic_number(key[1]):
             raise ValueError(f"word {row['id']} is another number")
         if round(part["words"][-1]["x"] - row["x"], 2) != row["width"]:
             raise ValueError(f"word {row['id']} has another width")
@@ -522,6 +529,40 @@ def pages_of_database(tables):
     for part in parts.values():
         del part["right"]
     return pages
+
+
+def arabic_number(number):
+    """Return a number in the digits of the mushaf, which aren't those of Persian."""
+    return "".join(chr(ord("٠") + int(digit)) for digit in str(number))
+
+
+def read_in_order(pages):
+    """Return (page, line, surah, ayah, text) of all words, signs and numbers, as read."""
+    found = []
+    for page_number, page in sorted(pages.items()):
+        for line in page["lines"]:
+            for ayah in line.get("ayahs", []):
+                place = page_number, line["number"], ayah["surah"], ayah["number"]
+                found += [(*place, word["text"]) for word in ayah["words"]]
+                if "marker" in ayah:
+                    found.append((*place, arabic_number(ayah["number"])))
+    return found
+
+
+def check_order(rows, pages):
+    """Check that the words have the order of the pages, also from one line to the next."""
+    names = "page", "line", "surah", "ayah", "text"
+    found = [
+        tuple(row[name] for name in names)
+        for row in sorted(rows, key=lambda row: row["id"])
+    ]
+    expected = read_in_order(pages)
+    if len(found) != len(expected):
+        return [f"the database has {len(found):,} words instead of {len(expected):,}"]
+    wrong = [i for i, pair in enumerate(zip(found, expected), 1) if pair[0] != pair[1]]
+    if wrong:
+        return [f"{len(wrong):,} words aren't in order, from word {wrong[0]}"]
+    return []
 
 
 def without_middles(page):
@@ -571,6 +612,7 @@ def check_database(tables, pages, surahs, texts):
         i + 1 for i in range(len(tables["word"]))
     ]:
         problems.append("the words of the database aren't numbered in order")
+    problems += check_order(tables["word"], pages)
     for row, (key, ayah) in zip(tables["ayah"], texts.items()):
         expected = (*map(int, key.split(":")), " ".join(ayah.words))
         expected += (ayah.plain_text, ayah.juz, ayah.page, ayah.last_line)
@@ -643,7 +685,7 @@ def read_title_marks(title):
 
 
 def check_names(words, surahs):
-    """Check that the names of the surahs have the dots and hamzas of the titles."""
+    """Check the names of the surahs against the text of the Complex and the titles."""
     titles = {
         line["surah"]: line
         for page in words.values()
@@ -651,7 +693,15 @@ def check_names(words, surahs):
         if line["type"] == "title"
     }
     problems = []
+    official = read_text.read_names()
+    if [surah["number"] for surah in surahs] != sorted(official):
+        problems.append("the text has names for other surahs")
     for surah in surahs:
+        number, name = surah["number"], official.get(surah["number"])
+        # a difference that isn't there anymore has to go from the list
+        theirs, ours = OTHER_NAMES.get(number, (name, name))
+        if (theirs, ours) != (name, surah["name_arabic"]):
+            problems.append(f"surah {number} has another name in the text")
         expected = verify_text.expected_shapes(
             "سورة" + surah["name_arabic"].replace(" ", "")
         )
