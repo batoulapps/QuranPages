@@ -24,7 +24,7 @@ python build_pages.py     # save what is on every page and where, e.g. output/00
 python build_db.py        # make output/quran.db
 ```
 
-After a change, run `python verify.py` and commit `output/`, `fonts/` and `data/` together with it. `output/SHA256SUMS` lists the files that passed, and GitHub checks that they are the ones in the repository.
+After a change, run `python verify.py` and commit `output/`, `fonts/` and `data/` together with it. `output/SHA256SUMS` lists the files that passed, and the website is only published when they are exactly the ones in the repository. With `--without-browser` the list stays as it was, because not everything was checked.
 
 
 ## Getting the original files
@@ -102,7 +102,7 @@ python build_site.py
 python -m http.server --directory _site
 ```
 
-Its pages are in `docs/`. `build_site.py` puts them in `_site/` with links to `output/` and `fonts/woff2/`, so the viewer always shows the finished files themselves. The text on it is set in the font that comes with the Complex's text. GitHub publishes the same folder after every push to `main`, once it has checked that the finished files are the ones that were verified.
+Its pages are in `docs/`. `build_site.py` puts them in `_site/` with links to `output/` and `fonts/woff2/`, so the viewer always shows the finished files themselves. The text on it is set in the font that comes with the Complex's text. It stops if the finished files aren't exactly the ones that were verified. To look at a change before that, add `--without-check`. After every push to `main`, GitHub runs the tests, and publishes the same folder if they pass.
 
 The documentation shows the code of the examples in `docs/examples/` and runs them, so a change there also changes the page.
 

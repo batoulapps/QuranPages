@@ -1,4 +1,4 @@
-# This workflow puts the website together and publishes it with GitHub Pages
+# This workflow runs the tests, and when they pass publishes the website with GitHub Pages
 
 name: Website
 
@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # only the latest version has to be published
 concurrency:
@@ -18,8 +16,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/python-package.yml
+
   publish:
 
+    needs: test
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -27,10 +33,7 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
-    - name: Check that the finished files are the ones that were verified
-      run: |
-        sha256sum --check --quiet output/SHA256SUMS
-    - name: Put the website together
+    - name: Put the website together, if the finished files are the ones that were verified
       run: |
         python3 build_site.py
     - uses: actions/upload-pages-artifact@v5

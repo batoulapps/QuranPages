@@ -210,8 +210,11 @@ def test_review_page_shows_everything_that_was_read():
 
 
 def test_site_has_the_finished_files(tmp_path, monkeypatch):
+    checked = []
+    monkeypatch.setattr(build_site.verify, "check_outputs", lambda: checked.append(1))
     monkeypatch.setattr(build_site, "SITE_DIR", tmp_path / "_site")
     build_site.build_site()
+    assert checked
     for name in (
         "index.html",
         "examples/fonts.html",
@@ -223,3 +226,32 @@ def test_site_has_the_finished_files(tmp_path, monkeypatch):
         assert (tmp_path / "_site" / name).is_file()
     build_site.build_site()  # again, over the last one
     assert (build_site.ROOT_DIR / "output" / "604" / "15.svg").is_file()
+    # and nothing else from these folders
+    shown = {
+        file.relative_to(tmp_path / "_site").as_posix()
+        for folder in ("output", "fonts", "look_check")
+        for file in (tmp_path / "_site" / folder).rglob("*")
+        if not file.is_dir()
+    }
+    assert shown == set(build_site.list_files())
+
+
+def test_site_is_not_made_from_other_files(tmp_path, monkeypatch):
+    def stop():
+        raise SystemExit("other files")
+
+    monkeypatch.setattr(build_site.verify, "check_outputs", stop)
+    monkeypatch.setattr(build_site, "SITE_DIR", tmp_path / "_site")
+    with pytest.raises(SystemExit, match="other files"):
+        build_site.build_site()
+    assert not (tmp_path / "_site").exists()
+
+
+def test_site_is_only_published_after_the_tests():
+    folder = build_site.ROOT_DIR / ".github" / "workflows"
+    website = (folder / "pages.yml").read_text(encoding="utf-8")
+    tests = (folder / "python-package.yml").read_text(encoding="utf-8")
+    assert "uses: ./.github/workflows/python-package.yml" in website
+    assert "\n    needs: test\n" in website
+    assert "\n  workflow_call:\n" in tests
+    assert "continue-on-error" not in website + tests

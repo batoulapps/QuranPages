@@ -4,10 +4,13 @@
 name: Python package
 
 on:
-  push:
-    branches: [ main ]
   pull_request:
     branches: [ main ]
+  # pages.yml runs this for main, before it publishes the website
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -37,9 +40,14 @@ jobs:
     - name: Get the original downloads, and check that they are the published ones
       run: |
         python get_sources.py
-    - name: Check that the finished files are the ones that were verified
+    - name: Check that the finished files are exactly the ones that were verified
       run: |
-        sha256sum --check --quiet output/SHA256SUMS
+        python build_site.py
+    - name: Check that the pictures on the review page are parts of the original files
+      # this takes minutes, and once is enough
+      if: matrix.python-version == '3.14'
+      run: |
+        python verify_looks.py
     - name: Lint with black
       run: |
         black --check .

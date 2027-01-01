@@ -651,3 +651,97 @@ def test_results_are_put_in_their_place(tmp_path, monkeypatch):
     report.write_text("no place for them", encoding="utf-8")
     with pytest.raises(SystemExit):
         verify.write_report(results, 10)
+
+
+def test_all_finished_files_are_expected():
+    rows = verify.CHECKSUMS_FILE.read_text(encoding="utf-8").splitlines()
+    assert [row.partition("  ")[2] for row in rows] == verify.expected_outputs()
+
+
+@pytest.fixture
+def finished(tmp_path, monkeypatch):
+    """A folder with a few finished files, and the list of their checksums."""
+    names = ["fonts/otf/a.otf", "output/001/1.svg", "output/001/page.svg"]
+    monkeypatch.setattr(verify, "ROOT_DIR", tmp_path)
+    monkeypatch.setattr(verify, "CHECKSUMS_FILE", tmp_path / "output" / "SHA256SUMS")
+    monkeypatch.setattr(verify, "expected_outputs", lambda: names)
+    rows = []
+    for name in names:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(name, encoding="utf-8")
+        rows.append(f"{verify.checksum(tmp_path / name)}  {name}\n")
+    verify.CHECKSUMS_FILE.write_text("".join(rows), encoding="utf-8")
+    return tmp_path
+
+
+def test_only_verified_files_pass(finished):
+    verify.check_outputs()
+    # these are only there to look at
+    for name in ("letters.html", "001.png", "001/debug.svg", ".DS_Store"):
+        (finished / "output" / name).touch()
+    verify.check_outputs()
+
+
+@pytest.mark.parametrize(
+    "name", ["output/001/page.html", "output/002/1.svg", "fonts/a.otf", "fonts/x/.a"]
+)
+def test_file_check_notices_added_files(finished, name):
+    (finished / name).parent.mkdir(exist_ok=True)
+    (finished / name).touch()
+    with pytest.raises(SystemExit, match=f"{name} isn't one of the finished files"):
+        verify.check_outputs()
+
+
+def test_file_check_notices_missing_and_changed_files(finished):
+    file = finished / "output" / "001" / "1.svg"
+    file.write_text("placeholder", encoding="utf-8")
+    with pytest.raises(SystemExit, match="1.svg isn't the file that was verified"):
+        verify.check_outputs()
+    file.unlink()
+    with pytest.raises(SystemExit, match="1.svg is missing"):
+        verify.check_outputs()
+
+
+def test_file_check_notices_another_list(finished):
+    rows = verify.CHECKSUMS_FILE.read_text(encoding="utf-8").splitlines(True)
+    # as if the file was replaced, and its checksum left out
+    (finished / "output" / "001" / "1.svg").write_text("placeholder", "utf-8")
+    for changed, message in (
+        (rows[:1] + rows[2:], "1.svg was never verified"),
+        (rows + [f"{'0' * 64}  output/other.svg\n"], "other.svg is in SHA256SUMS"),
+        (rows + rows[:1], "more than once"),
+        ([], "was never verified"),
+    ):
+        verify.CHECKSUMS_FILE.write_text("".join(changed), encoding="utf-8")
+        with pytest.raises(SystemExit, match=message):
+            verify.check_outputs()
+
+
+@pytest.mark.parametrize("skips", [True, False])
+def test_files_are_only_listed_after_all_checks(
+    finished, skips, tmp_path, monkeypatch, capsys
+):
+    report = tmp_path / "verification.md"
+    report.write_text(f"{verify.RESULTS_START}\n{verify.RESULTS_END}", "utf-8")
+    monkeypatch.setattr(verify, "REPORT_FILE", report)
+    monkeypatch.setattr(verify.get_sources, "get_sources", lambda: None)
+    ran = []
+    monkeypatch.setattr(verify, "run", lambda script: ran.append(script) or "right")
+    option = ["--without-browser"] if skips else []
+    monkeypatch.setattr("sys.argv", ["verify.py", *option])
+    verify.CHECKSUMS_FILE.write_text("older list", encoding="utf-8")
+    before = report.read_text(encoding="utf-8")
+
+    verify.main()
+
+    printed = capsys.readouterr().out
+    assert (verify.BROWSER_CHECK in ran) != skips
+    if skips:
+        assert verify.CHECKSUMS_FILE.read_text(encoding="utf-8") == "older list"
+        assert report.read_text(encoding="utf-8") == before
+        assert "Not everything is verified" in printed
+        assert verify.BROWSER_CHECK in printed
+    else:
+        verify.check_outputs()
+        assert "All checks passed" in report.read_text(encoding="utf-8")
+        assert "Everything is verified" in printed
