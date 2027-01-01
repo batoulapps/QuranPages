@@ -16,20 +16,43 @@ export const pageName = (page) => String(page).padStart(3, "0");
 
 // --- loading files -----------------------------------------------------------------
 
-const files = new Map();
+// whole pages are large, so only the last files are kept. Each kind has a place of its own,
+// so that one can't push out the other
+const KEPT = 90;
+const files = { text: new Map(), json: new Map() };
 export function load(path, kind = "text") {
-  if (!files.has(path)) {
-    const file = fetch(path).then((response) => {
+  const kept = files[kind];
+  let file = kept.get(path);
+  if (!file) {
+    file = fetch(path).then((response) => {
       if (!response.ok) throw new Error(`${path}: ${response.status}`);
       return response[kind]();
     });
-    files.set(path, file);
-    file.catch(() => files.delete(path));
-    // whole pages are large, so only the last ones are kept
-    if (files.size > 90) files.delete([...files.keys()].find((key) => key.endsWith(".svg")));
+    // so that it is loaded again the next time
+    file.catch(() => forget(path, kind, file));
   }
-  return files.get(path);
+  // the last one that was asked for is at the end
+  kept.delete(path);
+  kept.set(path, file);
+  if (kept.size > KEPT) kept.delete(kept.keys().next().value);
+  return file;
 }
+function forget(path, kind, file) {
+  if (files[kind].get(path) === file) files[kind].delete(path);
+}
+
+/** Load an SVG, and return its root. Anything else is an error, and isn't kept. */
+async function loadSvg(path) {
+  const file = load(path);
+  const root = new DOMParser().parseFromString(await file, "image/svg+xml").documentElement;
+  // browsers put an error in the document instead of throwing it
+  if (root.namespaceURI !== SVG || root.localName !== "svg" || root.querySelector("parsererror")) {
+    forget(path, "text", file);
+    throw new Error(`${path} isn't an SVG`);
+  }
+  return root;
+}
+
 /** Load what is on a page and where. */
 export const loadPage = (page) => load(`output/${pageName(page)}/page.json`, "json");
 export const loadSurahs = () => load("output/surah.json", "json");
@@ -49,8 +72,6 @@ function loadFont(name) {
   }
   return fonts.get(name);
 }
-
-const readSvg = (text) => new DOMParser().parseFromString(text, "image/svg+xml").documentElement;
 
 function makeSvg(name, attributes, ...children) {
   const node = document.createElementNS(SVG, name);
@@ -92,10 +113,10 @@ function drawOrnaments({ lines, ornament_width: width, ornament_height: height }
 // --- the three ways to draw a page -------------------------------------------------
 
 async function drawPage(page) {
-  const [text, data] = await Promise.all([load(`output/${pageName(page)}/page.svg`), loadPage(page)]);
+  const [file, data] = await Promise.all([loadSvg(`output/${pageName(page)}/page.svg`), loadPage(page)]);
   const { width, height, lines } = data;
   const svg = makeSvg("svg", { viewBox: `0 0 ${width} ${height}` });
-  svg.append(...[...readSvg(text).children].map((node) => document.importNode(node, true)));
+  svg.append(...[...file.children].map((node) => document.importNode(node, true)));
   for (const node of svg.querySelectorAll("[id]")) node.removeAttribute("id");
   svg.prepend(...drawOrnaments(data));
   for (const ayah of lines.flatMap(endings)) {
@@ -109,15 +130,14 @@ async function drawLines(page) {
   const data = await loadPage(page);
   const { width, height } = data;
   const lines = data.lines.filter((line) => line.svg);
-  const texts = await Promise.all(lines.map((line) => load(`output/${line.svg}`)));
+  const drawings = await Promise.all(lines.map((line) => loadSvg(`output/${line.svg}`)));
   const svg = makeSvg("svg", { viewBox: `0 0 ${width} ${height}` });
   // behind all of the lines, so that a marked line doesn't cover the letters of another
   const areas = makeSvg("g", { class: "areas" });
   const ornaments = drawOrnaments(data);
   for (const line of ornaments) line.classList.add(`color${(line.dataset.line - 1) % COLORS}`);
   svg.append(areas, ...ornaments);
-  texts.forEach((text, i) => {
-    const file = readSvg(text);
+  drawings.forEach((file, i) => {
     const { number, y, height } = lines[i];
     // the SVGs overlap a little, but these don't
     areas.append(makeSvg("rect", { x: 0, y, width, height, class: "area", "data-line": number }));
