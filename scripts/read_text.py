@@ -8,13 +8,12 @@ import json
 import re
 import zipfile
 from functools import cache
-from pathlib import Path
 from typing import NamedTuple
 
 import read_ai
+from paths import SOURCES_DIR
 
-ROOT_DIR = Path(__file__).resolve().parent
-TEXT_FILE = ROOT_DIR / "sources" / "quran-data-hafs-3.0.zip"
+TEXT_FILE = SOURCES_DIR / "quran-data-hafs-3.0.zip"
 TEXT_URL = "https://qurancomplex.gov.sa/files/quran-data-hafs-3.0.zip"
 # as published on https://qurancomplex.gov.sa/quran-developer-platform
 TEXT_CHECKSUM = "6d4b6b2b6a290bda1d8e3179bc6aab7d49f6faedd3f2d31f7d589d5e6e99f8f4"

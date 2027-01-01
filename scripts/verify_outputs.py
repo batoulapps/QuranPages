@@ -24,7 +24,6 @@ import sqlite3
 from functools import cache
 from html.parser import HTMLParser
 from multiprocessing import Pool
-from pathlib import Path
 
 import read_ai
 import read_text
@@ -33,14 +32,13 @@ import verify_letters
 import verify_pages
 import verify_text
 from pixels import signed_area
+from paths import DATA_DIR, OUTPUT_DIR
 
 import numpy as np
 from fontTools.pens.recordingPen import RecordingPen
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
 DATABASE_FILE = OUTPUT_DIR / "quran.db"
-SURAHS_FILE = ROOT_DIR / "data" / "surah.json"
+SURAHS_FILE = DATA_DIR / "surah.json"
 PAGES = range(1, 605)
 OPENING_PAGES = (1, 2)
 AYAH_COUNT = 6236
@@ -92,7 +90,7 @@ def read_json(file):
 
 @cache
 def load_words():
-    words = read_json(ROOT_DIR / "data" / "words.json")
+    words = read_json(DATA_DIR / "words.json")
     return {int(number): page for number, page in words.items()}
 
 

@@ -1,4 +1,4 @@
-"""Make docs/demo.json and docs/original.svg, for what docs/verification.html shows.
+"""Make website/demo.json and website/original.svg, for what website/verification.html shows.
 
 It runs the real checks on one page, and on mistakes that are made on purpose.
 """
@@ -11,6 +11,7 @@ import render_words
 import verify_fonts
 import verify_pages
 import verify_text
+from paths import WEBSITE_DIR
 
 import numpy as np
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -19,7 +20,7 @@ from svgelements import Close, CubicBezier, Matrix, Move
 from svgelements import Path as SvgPath
 from xml.etree import ElementTree
 
-DEMO_FILE = render_words.ROOT_DIR / "docs" / "demo.json"
+DEMO_FILE = WEBSITE_DIR / "demo.json"
 ORIGINAL_FILE = DEMO_FILE.with_name("original.svg")
 PAGE, LINE = 50, 11
 STEPS = 100  # in a page unit, for the numbers in the file
@@ -279,7 +280,7 @@ def main():
     content = json.dumps(demo, ensure_ascii=False, separators=(",", ":"))
     DEMO_FILE.write_text(content + "\n", encoding="utf-8")
     ORIGINAL_FILE.write_text(draw_original(), encoding="utf-8")
-    print(f"Wrote docs/{DEMO_FILE.name} and docs/{ORIGINAL_FILE.name}")
+    print(f"Wrote website/{DEMO_FILE.name} and website/{ORIGINAL_FILE.name}")
 
 
 if __name__ == "__main__":

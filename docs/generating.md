@@ -1,35 +1,35 @@
 # How it works
 
-This is how the files described in the [README](README.md) are made. They are already in the repository, so this is only needed to change something.
+This is how the files described in the [README](../README.md) are made. They are already in the repository, so this is only needed to change something.
 
 ```sh
 python3 -m venv venv
 source venv/bin/activate
-pip install -r requirements-text.txt
+pip install -r scripts/requirements.txt
 
-python get_sources.py     # download the original files, 450 MB
-python render.py          # make everything again, in about 10 minutes
-python render.py lines    # or only pages, lines, fonts, words or data
+python scripts/get_sources.py     # download the original files, 450 MB
+python scripts/render.py          # make everything again, in about 10 minutes
+python scripts/render.py lines    # or only pages, lines, fonts, words or data
 ```
 
 It runs these steps, which also work by themselves:
 
 ```sh
-python optimize.py        # make the pages from the Illustrator files
-python line_split.py 3    # split page 3 into lines, or every page without a number
-python build_words.py     # make data/words.json
-python build_fonts.py     # make the fonts
-python render_words.py 3  # make output/003/page.html, or every page without a number
-python build_pages.py     # save what is on every page and where, e.g. output/003/page.json
-python build_db.py        # make output/quran.db
+python scripts/optimize.py        # make the pages from the Illustrator files
+python scripts/line_split.py 3    # split page 3 into lines, or every page without a number
+python scripts/build_words.py     # make scripts/data/words.json
+python scripts/build_fonts.py     # make the fonts
+python scripts/render_words.py 3  # make output/003/page.html, or every page without a number
+python scripts/build_pages.py     # save what is on every page and where, e.g. output/003/page.json
+python scripts/build_db.py        # make output/quran.db
 ```
 
-After a change, run `python verify.py` and commit `output/`, `fonts/` and `data/` together with it. `output/SHA256SUMS` lists the files that passed, and the website is only published when they are exactly the ones in the repository. With `--without-browser` the list stays as it was, because not everything was checked.
+After a change, run `python scripts/verify.py` and commit `output/`, `fonts/` and `scripts/data/` together with it. `output/SHA256SUMS` lists the files that passed, and the website is only published when they are exactly the ones in the repository. With `--without-browser` the list stays as it was, because not everything was checked.
 
 
 ## Getting the original files
 
-`get_sources.py` downloads the two files that everything is made from into `sources/`. It gets them from the King Fahd Complex, or from the releases of this repository if that doesn't work. Either way they have to match the fingerprints that the Complex publishes, on its pages for [the mushaf](https://qurancomplex.gov.sa/mushaf-printing) and [the text](https://qurancomplex.gov.sa/quran-developer-platform). Anything else stops with an error.
+`get_sources.py` downloads the two files that everything is made from into `scripts/sources/`. It gets them from the King Fahd Complex, or from the releases of this repository if that doesn't work. Either way they have to match the fingerprints that the Complex publishes, on its pages for [the mushaf](https://qurancomplex.gov.sa/mushaf-printing) and [the text](https://qurancomplex.gov.sa/quran-developer-platform). Anything else stops with an error.
 
 The text is small enough to be in the repository. The Illustrator files are 444 MB, which is more than GitHub allows there.
 
@@ -59,7 +59,7 @@ The shapes themselves are copied, never redrawn. `line_split.py --debug` also sa
 
 ## Finding the words
 
-`build_words.py` makes `data/words.json`, which says what is on every line. The words are those of the Complex's text. The text also says on which line an ayah starts and ends, but not where the lines break in between. That comes from the page itself: each line gets the words that have the letters, dots and marks that are drawn on it.
+`build_words.py` makes `scripts/data/words.json`, which says what is on every line. The words are those of the Complex's text. The text also says on which line an ayah starts and ends, but not where the lines break in between. That comes from the page itself: each line gets the words that have the letters, dots and marks that are drawn on it.
 
 Every word then gets a character. A font has 13 pages, and its words, signs and ayah numbers are numbered from `U+E000` in reading order. Those characters are set aside for private use, so they don't mean anything else.
 
@@ -86,7 +86,7 @@ The frames around the surah titles are made in the same way, from the same two s
 
 ## Saving the data
 
-`build_pages.py` puts everything about a page in one file, such as `output/050/page.json`: the words and characters of `data/words.json`, and the positions of the lines, words, ayah numbers, ornaments and frames. `data/words.json` itself is only for these scripts, because it has the whole Quran in one file.
+`build_pages.py` puts everything about a page in one file, such as `output/050/page.json`: the words and characters of `scripts/data/words.json`, and the positions of the lines, words, ayah numbers, ornaments and frames. `scripts/data/words.json` itself is only for these scripts, because it has the whole Quran in one file.
 
 The box of a word is the space that it has in the font. An ornament is a little wider than the space of its number, so it takes some from the boxes next to it. That way boxes never overlap.
 
@@ -98,17 +98,17 @@ The box of a word is the space that it has in the font. An ornament is a little 
 [The website](https://batoulapps.github.io/QuranPages/) has examples of what can be made with the files, documentation, a viewer for all pages, a page that shows how the checks work, and one with the places that needed manual review. To see it on your computer:
 
 ```sh
-python build_site.py
+python scripts/build_site.py
 python -m http.server --directory _site
 ```
 
-Its pages are in `docs/`. `build_site.py` puts them in `_site/` with links to `output/` and `fonts/woff2/`, so the viewer always shows the finished files themselves. The text on it is set in the font that comes with the Complex's text. It stops if the finished files aren't exactly the ones that were verified. To look at a change before that, add `--without-check`. After every push to `main`, GitHub runs the tests, and publishes the same folder if they pass.
+Its pages are in `website/`. `build_site.py` puts them in `_site/` with links to `output/` and `fonts/woff2/`, so the viewer always shows the finished files themselves. The text on it is set in the font that comes with the Complex's text. It stops if the finished files aren't exactly the ones that were verified. To look at a change before that, add `--without-check`. After every push to `main`, GitHub runs the tests, and publishes the same folder if they pass.
 
-The documentation shows the code of the examples in `docs/examples/` and runs them, so a change there also changes the page.
+The documentation shows the code of the examples in `website/examples/` and runs them, so a change there also changes the page.
 
 Some files of the website are made by scripts, which use the checks themselves:
 
 ```sh
-python build_demo.py      # docs/demo.json and docs/original.svg, for page 50
-python build_review.py   # docs/review.html, after a change to look_check/
+python scripts/build_demo.py      # website/demo.json and website/original.svg, for page 50
+python scripts/build_review.py    # website/review.html, after a change to scripts/checks/look_check/
 ```

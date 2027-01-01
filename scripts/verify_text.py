@@ -12,7 +12,6 @@ import json
 import os
 from collections import Counter, defaultdict
 from multiprocessing import Pool
-from pathlib import Path
 from typing import NamedTuple
 from xml.etree import ElementTree
 
@@ -27,10 +26,9 @@ from svgelements import Path as SvgPath
 import read_text
 import render_words
 import verify_lines
+from paths import CHECKS_DIR, OUTPUT_DIR, ROOT_DIR
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
-CHECK_DIR = ROOT_DIR / "text_check"
+CHECK_DIR = CHECKS_DIR / "text_check"
 SHAPES_FILE = CHECK_DIR / "shapes.json"
 EXCEPTIONS_FILE = CHECK_DIR / "exceptions.json"
 REPORT_FILE = CHECK_DIR / "report.md"
@@ -1121,7 +1119,7 @@ def main():
     print(
         f"All {PAGE_COUNT} pages match the text, apart from the "
         f"{len(exceptions['lines'])} lines and {sum(exceptions['unsettled'].values())} "
-        "pairs of marks listed in text_check/report.md"
+        f"pairs of marks listed in {REPORT_FILE.relative_to(ROOT_DIR)}"
     )
 
 

@@ -1,4 +1,4 @@
-"""Make docs/review.html, with the places on the pages that needed manual review.
+"""Make website/review.html, with the places on the pages that needed manual review.
 
 The pictures are those of verify_looks.py, which checks that they are still right.
 """
@@ -9,8 +9,9 @@ from html import escape
 import verify_looks  # before numpy, because it limits numpy's threads
 import read_text
 import verify_text
+from paths import WEBSITE_DIR
 
-PAGE_FILE = verify_looks.ROOT_DIR / "docs" / "review.html"
+PAGE_FILE = WEBSITE_DIR / "review.html"
 
 START = """<!DOCTYPE html>
 <html lang="en">
@@ -136,7 +137,7 @@ def main():
     pairs = verify_looks.name_pairs(pair for on_page in found for pair in on_page)
     content = make_page(pairs, surahs, read_text.read_names())
     PAGE_FILE.write_text(content, encoding="utf-8")
-    print(f"Wrote docs/{PAGE_FILE.name}")
+    print(f"Wrote website/{PAGE_FILE.name}")
 
 
 if __name__ == "__main__":

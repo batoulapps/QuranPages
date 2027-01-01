@@ -88,7 +88,7 @@ async function showExample(place) {
     );
   }
   const code = make("code", { textContent: "Loading" });
-  const name = make("span", {}, make("code", { textContent: `docs/${file}` }));
+  const name = make("span", {}, make("code", { textContent: `website/${file}` }));
   const heading = make("p", {}, name, make("button", { type: "button", textContent: "Copy" }));
   // it can be scrolled with the keyboard too
   const block = make("pre", { tabIndex: 0 }, code);

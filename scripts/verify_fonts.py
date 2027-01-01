@@ -21,6 +21,7 @@ import render_words
 import verify_lines
 import verify_text
 from pixels import PIXELS, fill, signed_area
+from paths import CHECKS_DIR
 
 import numpy as np
 from fontTools.pens.recordingPen import RecordingPen
@@ -30,7 +31,7 @@ from svgelements import Path as SvgPath
 
 FONTS_DIR = render_words.FONTS_DIR
 APP_FONTS_DIR = render_words.APP_FONTS_DIR
-EXCEPTIONS_FILE = render_words.ROOT_DIR / "font_check" / "exceptions.json"
+EXCEPTIONS_FILE = CHECKS_DIR / "font_check" / "exceptions.json"
 
 # all distances are in page units. A page is 345 wide and a dot is about 2.3
 # fonts have whole numbers, which are 0.01 apart

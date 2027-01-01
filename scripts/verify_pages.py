@@ -15,7 +15,6 @@ import argparse
 import io
 from collections import Counter
 from multiprocessing import Pool
-from pathlib import Path
 from typing import NamedTuple
 from xml.etree import ElementTree
 
@@ -24,6 +23,7 @@ import render_words
 import read_text
 import verify_fonts  # before numpy, because it limits numpy's threads
 from pixels import PIXELS
+from paths import OUTPUT_DIR
 
 import numpy as np
 import pypdf
@@ -32,8 +32,6 @@ from pypdf.generic import ContentStream
 from svgelements import CubicBezier, Matrix, Move
 from svgelements import Path as SvgPath
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
 PAGE_COUNT = 604
 SVG = "{http://www.w3.org/2000/svg}"
 

@@ -7,13 +7,11 @@ text of whole ayahs is added, with a plain version of it to search in.
 
 import json
 import sqlite3
-from pathlib import Path
 
 import positions
 import read_text
+from paths import OUTPUT_DIR, ROOT_DIR
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
 DATABASE_FILE = OUTPUT_DIR / "quran.db"
 
 SCHEMA = """

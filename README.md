@@ -263,7 +263,7 @@ Everything starts from two downloads of the King Fahd Complex, exactly as the Co
 
 Both are also kept in [the releases of this repository](https://github.com/batoulapps/QuranPages/releases/tag/sources-1), unchanged. The Complex publishes a fingerprint of each file, and nothing is made here unless it matches.
 
-The English names, translations and juz of the surahs, in `data/surah.json`, are from batoulapps/quran-svg.
+The English names, translations and juz of the surahs, in `scripts/data/surah.json`, are from batoulapps/quran-svg.
 
 
 ## Verification
@@ -276,7 +276,7 @@ Everything here is checked against those two downloads, on all 604 pages:
 
 The files in this repository are the ones that passed. You can [try the checks on a page](https://batoulapps.github.io/QuranPages/verification.html), and [see the places that needed manual review](https://batoulapps.github.io/QuranPages/review.html), such as marks that sit close together between two lines.
 
-[Full verification](verification.md) has the latest results, how each check works, and what isn't covered. [How it works](how-it-works.md) explains how the files are made.
+[Full verification](docs/verifying.md) has the latest results, how each check works, and what isn't covered. [How it works](docs/generating.md) explains how the files are made.
 
 
 ## License

@@ -16,7 +16,6 @@ import json
 import re
 from collections import defaultdict
 from multiprocessing import Pool
-from pathlib import Path
 from typing import NamedTuple
 
 import verify_text  # before numpy, because it limits numpy's threads
@@ -25,11 +24,11 @@ import match_words
 import read_ai
 import read_text
 import verify_pages
+from paths import CHECKS_DIR
 
 import numpy as np
 
-ROOT_DIR = Path(__file__).resolve().parent
-CHECK_DIR = ROOT_DIR / "look_check"
+CHECK_DIR = CHECKS_DIR / "look_check"
 READINGS_FILE = CHECK_DIR / "readings.json"
 REPORT_FILE = CHECK_DIR / "report.md"
 

@@ -10,17 +10,15 @@ from decimal import Decimal
 from functools import partial
 from multiprocessing import Pool
 from optparse import Values
-from pathlib import Path
 from xml.dom import NotFoundErr, Node, minidom
 
 from scour import scour
 from svgelements import Path as SvgPath
 
 import read_ai
+from paths import DATA_DIR, OUTPUT_DIR
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
-SURAHS_FILE = ROOT_DIR / "data" / "surah.json"
+SURAHS_FILE = DATA_DIR / "surah.json"
 
 SVG_NAMESPACE = "http://www.w3.org/2000/svg"
 AYAH_NAMESPACE = "https://quranapp.com/svg"

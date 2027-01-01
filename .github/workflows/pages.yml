@@ -35,7 +35,7 @@ jobs:
     - uses: actions/checkout@v7
     - name: Put the website together, if the finished files are the ones that were verified
       run: |
-        python3 build_site.py
+        python3 scripts/build_site.py
     - uses: actions/upload-pages-artifact@v5
       with:
         path: _site

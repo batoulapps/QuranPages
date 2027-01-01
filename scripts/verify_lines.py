@@ -10,14 +10,13 @@ import hashlib
 import json
 from collections import defaultdict
 from multiprocessing import Pool
-from pathlib import Path
 from xml.etree import ElementTree
 
 from svgelements import Matrix, Path as SvgPath
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
-CHECKSUMS_FILE = ROOT_DIR / "line_checksums.json"
+from paths import CHECKS_DIR, OUTPUT_DIR
+
+CHECKSUMS_FILE = CHECKS_DIR / "line_checksums.json"
 
 PAGE_COUNT = 604
 PATH_TAG = "{http://www.w3.org/2000/svg}path"

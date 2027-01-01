@@ -22,7 +22,7 @@ All checks passed on 2026-12-30. 10,959 files were made from the two downloads o
 | --- | --- | --- |
 | `verify_pages.py` | Illustrator files → finished pages | All 805,536 black shapes in the text of the 604 original pages are in the finished pages, and nothing else is. None moved by more than 0.016% of the width of the page. 36,094 black shapes in the margins and 8,122 green and white ones were removed |
 | `verify_lines.py` | finished pages → lines | All 604 pages match |
-| `verify_text.py` | lines ↔ the text | All 604 pages match the text, apart from the 8 lines and 92 pairs of marks listed in text_check/report.md |
+| `verify_text.py` | lines ↔ the text | All 604 pages match the text, apart from the 8 lines and 92 pairs of marks listed in scripts/checks/text_check/report.md |
 | `verify_looks.py` | marks and titles ↔ what was reviewed by hand | All 92 pairs of marks and 114 surah titles are as they were read in the original drawings |
 | `verify_fonts.py` | finished pages → fonts | The fonts match the drawings on all 604 pages. No point is off by more than 0.0053% of the width of the page. The OTF files have the same fonts as the WOFF2 files |
 | `verify_ornaments.py` | Illustrator files → ornaments and frames, in the fonts and as SVGs | The ornaments of all 6,236 ayah numbers are in the places of the original pages, in the fonts and as SVGs. The filled one is that of the pages, and the outlined one that of the text font. The same is so for the frames of 112 surah titles, and every title fits in them. None is off by more than 0.0049% of the width of the page. 319 of them are a little narrower on the pages, and were stretched to the usual size to compare them |
@@ -34,8 +34,8 @@ All checks passed on 2026-12-30. 10,959 files were made from the two downloads o
 To run it again:
 
 ```sh
-pip install -r requirements-text.txt
-python verify.py          # about 40 minutes, needs Google Chrome
+pip install -r scripts/requirements.txt
+python scripts/verify.py          # about 40 minutes, needs Google Chrome
 ```
 
 It downloads the two original files if they aren't there, makes everything again from them, and stops at the first check that fails. The results above are only written when all of them pass.
@@ -89,8 +89,8 @@ Both files are used exactly as the King Fahd Complex publishes them. The Complex
 To check them yourself, compare those pages with what this prints:
 
 ```sh
-python get_sources.py
-shasum -a 256 sources/*.zip
+python scripts/get_sources.py
+shasum -a 256 scripts/sources/*.zip
 ```
 
 The first has an Illustrator file for each of the 604 pages, which are the drawings of the printed mushaf. The second has every ayah as text, with its page and the lines that it starts and ends on. One is drawn and the other is typed, so they can confirm each other.
@@ -117,7 +117,7 @@ A mark on the wrong line would change the text, so `verify_text.py` makes sure t
 
 Counting can't notice a kasra that was swapped with the fatha below it, because both are the same stroke. There are 23,638 places where that could have happened, and the letters around them settle all but 92. Those were [reviewed by hand](#manual-review).
 
-The last split that passed is saved in `line_checksums.json`. If `verify_lines.py` reports a page after a change to `line_split.py`, run `verify_text.py` and `verify_looks.py`, and look at the page with `line_split.py --debug`. Then `verify_lines.py --update` saves the new split.
+The last split that passed is saved in `scripts/checks/line_checksums.json`. If `verify_lines.py` reports a page after a change to `line_split.py`, run `verify_text.py` and `verify_looks.py`, and look at the page with `line_split.py --debug`. Then `verify_lines.py --update` saves the new split.
 
 
 ## Fonts
@@ -201,9 +201,9 @@ Every difference is listed. One that isn't in these files makes its check fail, 
 
 | File | What is in it |
 | --- | --- |
-| [text_check/report.md](text_check/report.md) | 8 lines where a word is drawn in another way than it is written, such as in two pieces. `font_check/exceptions.json` has the same 8, and [you can see them](https://batoulapps.github.io/QuranPages/review.html#lines) |
-| [look_check/report.md](look_check/report.md) | the 92 pairs of marks and 114 titles that were reviewed by hand |
-| `letter_check/unread.json` | 2,480 words that are confirmed by their place and their number of letters, dots and marks, but not by reading their letters |
+| [scripts/checks/text_check/report.md](../scripts/checks/text_check/report.md) | 8 lines where a word is drawn in another way than it is written, such as in two pieces. `scripts/checks/font_check/exceptions.json` has the same 8, and [you can see them](https://batoulapps.github.io/QuranPages/review.html#lines) |
+| [scripts/checks/look_check/report.md](../scripts/checks/look_check/report.md) | the 92 pairs of marks and 114 titles that were reviewed by hand |
+| `scripts/checks/letter_check/unread.json` | 2,480 words that are confirmed by their place and their number of letters, dots and marks, but not by reading their letters |
 
 Specks smaller than about 0.00005% of the area of a page are left out of the counts. The pages have 46 of them, and they are too small to see.
 

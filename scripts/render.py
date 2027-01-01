@@ -1,6 +1,6 @@
 """Make the pages, lines, fonts, web pages and data from the two original downloads.
 
-The fonts and the words in them take a few minutes, and need requirements-text.txt.
+The fonts and the words in them take a few minutes, and need requirements.txt.
 """
 
 import argparse

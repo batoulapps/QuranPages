@@ -19,7 +19,7 @@ PARTS = [part for line in LINES for part in line.get("ayahs", [])]
 
 
 def test_every_ayah_is_there_in_order():
-    surahs = json.loads((render_words.ROOT_DIR / "data/surah.json").read_text("utf-8"))
+    surahs = json.loads((render_words.DATA_DIR / "surah.json").read_text("utf-8"))
     expected = [(s["number"], n + 1) for s in surahs for n in range(s["ayah_count"])]
 
     keys = [key for key, _ in groupby((p["surah"], p["ayah"]) for p in PARTS)]

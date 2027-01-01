@@ -3,15 +3,13 @@
 import json
 from math import ceil
 from multiprocessing import Pool
-from pathlib import Path
 from xml.etree import ElementTree
 
 import optimize
 import ornaments
+from paths import DATA_DIR, OUTPUT_DIR
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
-SURAHS_FILE = ROOT_DIR / "data" / "surah.json"
+SURAHS_FILE = DATA_DIR / "surah.json"
 
 PAGE_COUNT = 604
 AYAH_NAMESPACE = "https://quranapp.com/svg"

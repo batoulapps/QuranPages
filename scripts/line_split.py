@@ -4,12 +4,10 @@ from decimal import Decimal
 from itertools import groupby
 from math import ceil, floor, hypot
 from multiprocessing import Pool
-from pathlib import Path
 from typing import NamedTuple
 from xml.etree import ElementTree
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
+from paths import OUTPUT_DIR
 
 PAGE_COUNT = 604
 ALL_PAGES = range(1, PAGE_COUNT + 1)

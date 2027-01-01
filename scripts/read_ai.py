@@ -11,11 +11,11 @@ import re
 import zipfile
 import zlib
 from functools import cache
-from pathlib import Path
 from typing import NamedTuple
 
-ROOT_DIR = Path(__file__).resolve().parent
-AI_FILE = ROOT_DIR / "sources" / "1441-mushaf-hafs-ai.zip"
+from paths import SOURCES_DIR
+
+AI_FILE = SOURCES_DIR / "1441-mushaf-hafs-ai.zip"
 AI_URL = "https://qurancomplex.gov.sa/files/downloads/1441-mushaf-hafs-ai.zip"
 # as published on https://qurancomplex.gov.sa/mushaf-printing
 AI_CHECKSUM = "c2fa8d93a7c4f689b58eb32756e1ae56cd1b7ce4826f63e09723be8b092224fb"

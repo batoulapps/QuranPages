@@ -31,10 +31,11 @@ import render_words
 import read_text
 import verify_fonts  # before numpy, because it limits numpy's threads
 import verify_text
+from paths import CHECKS_DIR
 
 import numpy as np
 
-UNREAD_FILE = render_words.ROOT_DIR / "letter_check" / "unread.json"
+UNREAD_FILE = CHECKS_DIR / "letter_check" / "unread.json"
 REVIEW_FILE = render_words.OUTPUT_DIR / "letters.html"
 
 POINTS = 160  # along each outline

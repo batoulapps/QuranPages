@@ -11,38 +11,40 @@ import pytest
 import verify_looks
 import verify_text
 
-DOCS_DIR = build_site.PAGES_DIR
-PAGES = sorted(DOCS_DIR.glob("*.html"))
+WEBSITE_DIR = build_site.WEBSITE_DIR
+PAGES = sorted(WEBSITE_DIR.glob("*.html"))
 
 
 @pytest.mark.parametrize("file", PAGES, ids=lambda file: file.name)
 def test_links_lead_somewhere(file):
     content = file.read_text(encoding="utf-8")
     ids = set(re.findall(r'\bid="([^"]+)"', content))
-    names = {path.name for path in DOCS_DIR.iterdir()}
+    names = {path.name for path in WEBSITE_DIR.iterdir()}
     for link in set(re.findall(r'\b(?:href|src|data-file)="([^"]+)"', content)):
         # what comes after the # of a link to the viewer is a page of the Quran
         link = re.sub(r"^viewer\.html#.*", "viewer.html", link)
         if link.startswith(("https://", "./")):
             continue
         if link.startswith("examples/"):
-            assert (DOCS_DIR / link).is_file(), link
+            assert (WEBSITE_DIR / link).is_file(), link
             continue
         if link.startswith(("output/", "look_check/")):
             path, _, part = link.partition("#")
-            file_there = build_site.ROOT_DIR / path
+            is_check = link.startswith("look_check/")
+            folder = build_site.CHECKS_DIR if is_check else build_site.ROOT_DIR
+            file_there = folder / path
             assert file_there.is_file(), link
             assert not part or f'id="{part}"' in file_there.read_text("utf-8"), link
             continue
         name, _, part = link.partition("#")
         assert not name or name in names, link
         if part:
-            other = content if not name else (DOCS_DIR / name).read_text("utf-8")
+            other = content if not name else (WEBSITE_DIR / name).read_text("utf-8")
             assert part in ids or f'id="{part}"' in other, link
 
 
 def test_first_picture_has_the_ornaments_of_its_page():
-    content = (DOCS_DIR / "index.html").read_text(encoding="utf-8")
+    content = (WEBSITE_DIR / "index.html").read_text(encoding="utf-8")
     used = re.findall(
         r'<use href="output/ornaments/ayah.svg#ornament" x="(.+?)" y="(.+?)" '
         r'width="(.+?)" height="(.+?)"/>',
@@ -58,7 +60,7 @@ def test_first_picture_has_the_ornaments_of_its_page():
         tuple(map(str, (m["ornament_x"], m["ornament_y"], *size))) for m in markers
     ]
     assert sorted(used) == sorted(expected)
-    picture = (DOCS_DIR / "index.html").read_text(encoding="utf-8")
+    picture = (WEBSITE_DIR / "index.html").read_text(encoding="utf-8")
     frames = re.findall(r'svg#frame" x="(.+?)" y="(.+?)" width="331.89"', picture)
     titles = [line for line in content["lines"] if line["type"] == "title"]
     assert frames == [(str(x["frame_x"]), str(x["frame_y"])) for x in titles]
@@ -75,7 +77,7 @@ def test_every_page_has_the_same_menu():
 
 
 def read_samples(language):
-    content = (DOCS_DIR / "documentation.html").read_text(encoding="utf-8")
+    content = (WEBSITE_DIR / "documentation.html").read_text(encoding="utf-8")
     pattern = r"<p><span>([^,<]+).*?</span><button.*?<pre><code[^>]*>(.*?)</code></pre>"
     samples = re.findall(pattern, content, re.S)
     return [html.unescape(code) for name, code in samples if name == language]
@@ -93,7 +95,7 @@ def is_part(sample, whole):
 
 
 def test_documentation_has_all_fields():
-    content = (DOCS_DIR / "documentation.html").read_text(encoding="utf-8")
+    content = (WEBSITE_DIR / "documentation.html").read_text(encoding="utf-8")
     output = build_site.ROOT_DIR / "output"
     page = json.loads((output / "050" / "page.json").read_text(encoding="utf-8"))
     [sample] = read_samples("JSON")
@@ -116,7 +118,7 @@ def test_documentation_has_all_fields():
 
 
 def test_documentation_has_the_database():
-    content = (DOCS_DIR / "documentation.html").read_text(encoding="utf-8")
+    content = (WEBSITE_DIR / "documentation.html").read_text(encoding="utf-8")
     shown = {}
     for name, table in re.findall(
         r'<h3 id="table-(\w+)">(.*?)</table>', content, flags=re.DOTALL
@@ -187,15 +189,15 @@ def test_every_position_is_in_one_word():
 
 def test_python_example_saves_an_ayah(tmp_path):
     (tmp_path / "output").symlink_to(build_site.ROOT_DIR / "output")
-    script = DOCS_DIR / "examples" / "ayah.py"
+    script = WEBSITE_DIR / "examples" / "ayah.py"
     subprocess.run([sys.executable, script, "2", "255"], cwd=tmp_path, check=True)
     root = ElementTree.parse(tmp_path / "2-255.svg").getroot()
     assert len(root.findall(".//{http://www.w3.org/2000/svg}rect")) == 6
 
 
 def test_numbers_are_those_of_the_last_verification():
-    report = (build_site.ROOT_DIR / "verification.md").read_text(encoding="utf-8")
-    content = (DOCS_DIR / "verification.html").read_text(encoding="utf-8")
+    report = (build_site.ROOT_DIR / "docs" / "verifying.md").read_text(encoding="utf-8")
+    content = (WEBSITE_DIR / "verification.html").read_text(encoding="utf-8")
     body = content[content.index("<main>") :]
     numbers = re.findall(r"\b\d+[,.]\d+\b", re.sub(r"<[^>]+>", " ", body))
     assert len(numbers) > 5
@@ -204,7 +206,7 @@ def test_numbers_are_those_of_the_last_verification():
 
 def test_demo_shows_what_the_checks_find():
     # run build_demo.py if this fails
-    demo = json.loads((DOCS_DIR / "demo.json").read_text(encoding="utf-8"))
+    demo = json.loads((WEBSITE_DIR / "demo.json").read_text(encoding="utf-8"))
     original = demo["original"]
     assert sum(original["lines"]) == original["keptCount"]
     found = {}
@@ -218,7 +220,7 @@ def test_demo_shows_what_the_checks_find():
 
 def test_review_page_shows_everything_that_was_read():
     # run build_review.py if this fails
-    content = (DOCS_DIR / "review.html").read_text(encoding="utf-8")
+    content = (WEBSITE_DIR / "review.html").read_text(encoding="utf-8")
     pictures = re.findall(
         r'<img src="([^"]+)".*?<figcaption>(.*?)</figcaption>', content
     )

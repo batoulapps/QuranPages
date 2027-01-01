@@ -1,4 +1,3 @@
-f8c0370c154beca295e253c6bc8c49747a9505780acf2930f49ba9a9d50c0bbc  data/words.json
 ec1b09810e23bdf17877cbec396b7a3fe85143517b0d0cd17ecf3fba673a8221  fonts/otf/QuranPages-001-013.otf
 d7c3871ad7d7ed06c776eb69d86a56b2a3d7248b3183d393f56686f9f0000c46  fonts/otf/QuranPages-014-026.otf
 417aa47098bcec553c4e869cfb58c1b1d1b8e93eeb5be0707e9c0ce6e41d30bd  fonts/otf/QuranPages-027-039.otf
@@ -10957,3 +10956,4 @@ a45a6bc394e79e0c012b1b1418c41a12442a789f1bb02969e839a073980df154  output/ornamen
 41f981229e46463282e9ca3dfdb7c1d0d2c3334f2829ccefbfe18a6c35fea27f  output/ornaments/surah.svg
 14994a997f8e2ed5a1c22a27b88e31abffd3a75bd715991cfd92166319ccd17d  output/quran.db
 236404409d8b25df6a8b1f8491b182ad260a9acceadc88b4feaaa083c89d73df  output/surah.json
+f8c0370c154beca295e253c6bc8c49747a9505780acf2930f49ba9a9d50c0bbc  scripts/data/words.json

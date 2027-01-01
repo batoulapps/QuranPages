@@ -1,6 +1,8 @@
--r requirements.txt
 brotli>=1.1
 fonttools>=4.50
 numpy>=1.22
 pillow>=10
 pypdf>=6
+scour==0.38.1.post1
+six==1.17.0
+svgelements==1.2.0

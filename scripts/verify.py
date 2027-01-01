@@ -1,7 +1,7 @@
 """Make everything again from the two original downloads, and check every step.
 
 Stops at the first check that fails. Only when all of them pass, the results are written to
-verification.md, and the checksum of every file that was checked to output/SHA256SUMS.
+docs/verifying.md, and the checksum of every file that was checked to output/SHA256SUMS.
 The website is only built from files that are in that list.
 """
 
@@ -11,14 +11,13 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 
 import get_sources
+from paths import OUTPUT_DIR, ROOT_DIR, SCRIPTS_DIR
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
 CHECKSUMS_FILE = OUTPUT_DIR / "SHA256SUMS"
-REPORT_FILE = ROOT_DIR / "verification.md"
+REPORT_FILE = ROOT_DIR / "docs" / "verifying.md"
 RESULTS_START = "<!-- results: written by verify.py -->"
 RESULTS_END = "<!-- end of results -->"
 
@@ -57,7 +56,7 @@ def expected_outputs():
 
     This doesn't look at which files are there, so that a missing one is noticed.
     """
-    names = ["data/words.json", "output/quran.db", "output/surah.json"]
+    names = ["output/quran.db", "output/surah.json", "scripts/data/words.json"]
     for page in range(1, PAGE_COUNT + 1):
         folder = f"output/{page:03}"
         names += [f"{folder}/page.{kind}" for kind in ("html", "json", "svg")]
@@ -132,7 +131,7 @@ def run(script):
     print(f"\n{script}", flush=True)
     start = time.time()
     result = subprocess.run(
-        [sys.executable, script], cwd=ROOT_DIR, stdout=subprocess.PIPE, encoding="utf-8"
+        [sys.executable, SCRIPTS_DIR / script], stdout=subprocess.PIPE, encoding="utf-8"
     )
     lines = result.stdout.strip().splitlines()
     print("\n".join(lines[-50:] if result.returncode else lines[-1:]))
@@ -143,7 +142,7 @@ def run(script):
 
 
 def write_report(results, outputs):
-    """Put the results of all checks in their place in verification.md."""
+    """Put the results of all checks in their place in docs/verifying.md."""
     before, after = split_report()
     rows = [
         f"| `{script}` | {CHECKS[script]} | {results[script]} |" for script in CHECKS
@@ -161,7 +160,7 @@ def write_report(results, outputs):
 
 
 def split_report():
-    """Return what is before and after the results in verification.md."""
+    """Return what is before and after the results in docs/verifying.md."""
     text = REPORT_FILE.read_text(encoding="utf-8")
     if text.count(RESULTS_START) != 1 or text.count(RESULTS_END) != 1:
         raise SystemExit(f"{REPORT_FILE.name} has no place for the results")

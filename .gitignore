@@ -12,5 +12,5 @@ venv/
 /output/*/debug.svg
 /_site/
 # the original drawings, which are too large for the repository
-/sources/1441-mushaf-hafs-ai.zip
-/sources/*.part
+/scripts/sources/1441-mushaf-hafs-ai.zip
+/scripts/sources/*.part

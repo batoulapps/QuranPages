@@ -2,18 +2,14 @@ import argparse
 import json
 from functools import lru_cache
 from multiprocessing import Pool
-from pathlib import Path
 from typing import NamedTuple
 
 import optimize
 import positions
 from line_split import ALL_PAGES, page_number_argument
+from paths import APP_FONTS_DIR, DATA_DIR, FONTS_DIR, OUTPUT_DIR
 
-ROOT_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = ROOT_DIR / "output"
-FONTS_DIR = ROOT_DIR / "fonts" / "woff2"
-APP_FONTS_DIR = ROOT_DIR / "fonts" / "otf"
-WORDS_FILE = ROOT_DIR / "data" / "words.json"
+WORDS_FILE = DATA_DIR / "words.json"
 
 # The size of the fonts, in the units of the drawings, where a page is 345 wide
 EM = 20.48
