@@ -10,6 +10,7 @@ import build_pages
 import line_split
 import optimize
 import positions
+import read_ai
 import render_words
 
 
@@ -30,6 +31,7 @@ def render_fonts():
     import build_words  # before numpy, because it limits numpy's threads
     import build_fonts
 
+    read_ai.check_file()
     build_words.write_file()
     build_fonts.build_fonts()
 

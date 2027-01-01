@@ -734,6 +734,7 @@ def check_names(words, surahs):
 
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
+    read_ai.check_file()
     words = load_words()
     surahs, rendered = read_json(SURAHS_FILE), read_json(OUTPUT_DIR / "surah.json")
     problems = []

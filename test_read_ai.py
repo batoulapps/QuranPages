@@ -1,3 +1,7 @@
+import zipfile
+
+import build_fonts
+import build_pages
 import pytest
 import read_ai
 
@@ -80,6 +84,47 @@ def test_only_the_published_file_is_used(tmp_path):
     (tmp_path / "pages.zip").write_bytes(b"something else")
     with pytest.raises(SystemExit, match="isn't the file that the Complex published"):
         read_ai.check_file(tmp_path / "pages.zip")
+
+
+@pytest.fixture
+def other_file(tmp_path, monkeypatch):
+    """A zip that has all of the pages, but isn't the one that was published."""
+    file = tmp_path / "pages.zip"
+    with zipfile.ZipFile(file, "w") as archive:
+        for number in range(1, read_ai.PAGE_COUNT + 1):
+            archive.writestr(f"pages/{number:03}.ai", make_page())
+    monkeypatch.setattr(read_ai, "AI_FILE", file)
+    read_ai.page_names.cache_clear()
+    yield file
+    read_ai.page_names.cache_clear()
+
+
+def test_no_page_is_read_from_another_file(other_file, monkeypatch):
+    for read in (read_ai.read_file, read_ai.read_page):
+        with pytest.raises(ValueError, match="isn't the file that the Complex"):
+            read(1)
+    # only because of its fingerprint
+    monkeypatch.setattr(read_ai, "AI_CHECKSUM", read_ai.file_checksum(other_file))
+    assert len(read_ai.read_page(1)) == 1
+
+
+@pytest.mark.parametrize(
+    "build", [build_fonts.build_fonts, build_pages.build_pages], ids=["fonts", "pages"]
+)
+def test_nothing_is_made_from_another_file(build, monkeypatch):
+    def stop():
+        raise SystemExit("another file")
+
+    def fail(*args, **kwargs):
+        raise AssertionError("it went on")
+
+    monkeypatch.setattr(read_ai, "check_file", stop)
+    for module in (build_fonts, build_pages):
+        monkeypatch.setattr(module, "Pool", fail)
+    monkeypatch.setattr("pathlib.Path.mkdir", fail)
+    monkeypatch.setattr("pathlib.Path.write_text", fail)
+    with pytest.raises(SystemExit, match="another file"):
+        build()
 
 
 def test_numbers_are_added_exactly():

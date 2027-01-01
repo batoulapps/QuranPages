@@ -27,6 +27,7 @@ import match_words  # before numpy, because it limits numpy's threads
 import build_words
 import optimize
 import ornaments
+import read_ai
 import read_text
 import render_words
 import verify_text
@@ -378,6 +379,7 @@ def glyphs_by_font(page_number):
 
 
 def build_fonts():
+    read_ai.check_file()  # before anything is written
     for folder in (FONTS_DIR, APP_FONTS_DIR):
         folder.mkdir(parents=True, exist_ok=True)
     fonts = defaultdict(list)

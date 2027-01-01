@@ -21,6 +21,7 @@ from xml.etree import ElementTree
 
 import ornaments
 import positions
+import read_ai
 import read_text
 import render_words
 
@@ -206,6 +207,7 @@ def write_surahs():
 
 
 def build_pages():
+    read_ai.check_file()  # before anything is written
     ornaments.write_files()
     found = positions.find_positions()
     with Pool() as pool:

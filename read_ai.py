@@ -57,28 +57,44 @@ def file_checksum(filepath):
     return digest.hexdigest()
 
 
+def find_problem(filepath, checksum):
+    """Return what is wrong with a zip, or None if it is the one that was published."""
+    if not filepath.is_file():
+        return f"{filepath} is missing, run get_sources.py to download it"
+    if file_checksum(filepath) != checksum:
+        return f"{filepath} isn't the file that the Complex published"
+    return None
+
+
 def check_file(filepath=AI_FILE, checksum=AI_CHECKSUM):
     """Stop if a zip isn't there, or isn't the one that the Complex published."""
-    if not filepath.is_file():
-        raise SystemExit(f"{filepath} is missing, run get_sources.py to download it")
-    if file_checksum(filepath) != checksum:
-        raise SystemExit(f"{filepath} isn't the file that the Complex published")
+    problem = find_problem(filepath, checksum)
+    if problem:
+        raise SystemExit(problem)
 
 
 @cache
-def page_names(filepath=AI_FILE):
-    """Return {page number: name in the zip}."""
-    with zipfile.ZipFile(filepath) as archive:
+def page_names():
+    """Return {page number: name in the zip}, once it is clear that it is the right one.
+
+    Every page is read with this, so that no script or test can use another file.
+    """
+    problem = find_problem(AI_FILE, AI_CHECKSUM)
+    if problem:
+        # a pool would wait forever for a process that stops with SystemExit
+        raise ValueError(problem)
+    with zipfile.ZipFile(AI_FILE) as archive:
         names = [name for name in archive.namelist() if not name.endswith("/")]
     pages = {int(name.split("/")[1][:3]): name for name in names}
     if sorted(pages) != list(range(1, PAGE_COUNT + 1)) or len(names) != PAGE_COUNT:
-        raise ValueError(f"{filepath.name} doesn't have exactly {PAGE_COUNT} pages")
+        raise ValueError(f"{AI_FILE.name} doesn't have exactly {PAGE_COUNT} pages")
     return pages
 
 
-def read_file(page_number, filepath=AI_FILE):
-    with zipfile.ZipFile(filepath) as archive:
-        return archive.read(page_names(filepath)[page_number])
+def read_file(page_number):
+    name = page_names()[page_number]
+    with zipfile.ZipFile(AI_FILE) as archive:
+        return archive.read(name)
 
 
 # --- the parts of a PDF ------------------------------------------------------------
