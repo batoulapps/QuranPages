@@ -1,6 +1,8 @@
-# How it works
+# Generating the files
 
-This is how the files described in the [README](../README.md) are made. They are already in the repository, so this is only needed to change something.
+This is how the files described in the [README](../README.md) are made. They are already in the repository, so this is only needed to change something. [Verifying the files](verifying.md) explains how they are checked.
+
+The scripts are in `scripts/`, with what they start from in `sources/` and `data/`, what the checks know in `checks/`, and the tests in `tests/`.
 
 ```sh
 python3 -m venv venv
@@ -32,6 +34,8 @@ After a change, run `python scripts/verify.py` and commit `output/`, `fonts/` an
 `get_sources.py` downloads the two files that everything is made from into `scripts/sources/`. It gets them from the King Fahd Complex, or from the releases of this repository if that doesn't work. Either way they have to match the fingerprints that the Complex publishes, on its pages for [the mushaf](https://qurancomplex.gov.sa/mushaf-printing) and [the text](https://qurancomplex.gov.sa/quran-developer-platform). Anything else stops with an error.
 
 The text is small enough to be in the repository. The Illustrator files are 444 MB, which is more than GitHub allows there.
+
+The English names, translations and juz of the surahs are in `scripts/data/surah.json`. They are from batoulapps/quran-svg.
 
 
 ## Reading the Illustrator files

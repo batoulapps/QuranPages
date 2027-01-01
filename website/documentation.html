@@ -187,6 +187,15 @@
 </tbody>
 </table></div>
 <p>Each font starts again at <code>U+E000</code>, so the same character is a different word in another font. The characters also have no meaning outside of these fonts. For screen readers, copying and searching, use the <code>text</code> of the word.</p>
+<h3>Highlighting words</h3>
+<p>Letters reach into the lines above and below, so a <code>background</code> on a word would cover parts of other words. Draw it behind the text of the whole page instead. Here the page has the class <code>page</code>, and each highlighted word is an element with the class <code>chosen</code>:</p>
+<div class="code"><p><span>CSS</span><button type="button">Copy</button></p><pre><code>.page { isolation: isolate; }
+.chosen { position: relative; }
+.chosen::before {
+  content: ""; position: absolute; inset: 0;
+  z-index: -1; background: #bfe8c1;
+}</code></pre></div>
+<p>The ornament around an ayah number reaches past the sides of its character, by up to 0.3em. To highlight a whole ayah, it is best to use the boxes from the page file.</p>
 <p>In this example each word is an element of its own. The highlights use the same boxes as with the SVGs.</p>
 <div class="example" data-file="examples/fonts.html" data-title="A page with the fonts"></div>
 <h3>Ornaments in another color</h3>
@@ -308,7 +317,7 @@ QuranPageView(page: page)</code></pre></div>
 
 <section id="surahs">
 <h2>Surah file</h2>
-<p><code>output/surah.json</code> is a list of the 114 surahs. It is 6 KB with gzip, and has what a menu of surahs or a search by ayah number needs.</p>
+<p><code>output/surah.json</code> is a list of the 114 surahs. It is 6 KB with gzip, and has what a menu of surahs or a search by ayah number needs. The English names and translations are from batoulapps/quran-svg, and everything else is from the King Fahd Complex.</p>
 <div class="scroll"><table class="fields">
 <tbody>
 <tr><th scope="row"><code>number</code></th><td>The surah, from 1 to 114</td></tr>
@@ -426,7 +435,7 @@ GROUP BY line ORDER BY line;</code></pre></div>
 <div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT number, type, char(code) AS character FROM line
 WHERE page = 50 AND type != 'text';</code></pre></div>
 <h3>Searching</h3>
-<p><code>plain_text</code> has the usual spelling without tashkeel, which is what people type:</p>
+<p><code>plain_text</code> has the usual spelling without tashkeel, which is what people type. It is the plain text that the Complex publishes, without the lines that stretch some of its words:</p>
 <div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT surah, number, page, text FROM ayah WHERE plain_text LIKE '%الحي القيوم%';</code></pre></div>
 <h3>Where a juz starts</h3>
 <div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT surah, number, page FROM ayah WHERE juz = 30 ORDER BY surah, number LIMIT 1;</code></pre></div>

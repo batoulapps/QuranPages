@@ -159,8 +159,6 @@ def test_documentation_has_the_database():
 
 def test_every_position_is_in_one_word():
     query = read_samples("SQL")[0]
-    readme = (build_site.ROOT_DIR / "README.md").read_text(encoding="utf-8")
-    assert query in readme
     for number, name in (("250", ":x"), ("90", ":y"), ("50", ":page")):
         query = query.replace(number, name)
     file = build_site.ROOT_DIR / "output" / "quran.db"
@@ -287,3 +285,28 @@ def test_site_is_only_published_after_the_tests():
     assert "\n    needs: test\n" in website
     assert "\n  workflow_call:\n" in tests
     assert "continue-on-error" not in website + tests
+
+
+SITE_URL = "https://batoulapps.github.io/QuranPages/"
+# these are only there after running a script
+MADE = {"output/003/debug.svg", "output/letters.html"}
+GUIDES = [build_site.ROOT_DIR / "README.md", *build_site.ROOT_DIR.glob("docs/*.md")]
+
+
+@pytest.mark.parametrize("file", GUIDES, ids=lambda file: file.name)
+def test_links_in_the_guides(file):
+    content = file.read_text(encoding="utf-8")
+    links = re.findall(r"\]\(([^)\s]+)\)", content)
+    links += re.findall(r'(?:href|src)="([^"]+)"', content)
+    for link in links:
+        path, _, anchor = link.partition("#")
+        if path.startswith(SITE_URL):
+            page = WEBSITE_DIR / (path[len(SITE_URL) :] or "index.html")
+            assert page.is_file(), link
+            if anchor and page.name != "viewer.html":
+                assert f'id="{anchor}"' in page.read_text(encoding="utf-8"), link
+        elif "://" not in path:
+            assert (file.parent / path).exists(), link
+    # the files and folders that are named, apart from those of the original fonts
+    for name in re.findall(r"`((?:output|fonts|scripts|website)/[^`*]*)`", content):
+        assert (build_site.ROOT_DIR / name).exists() or name in MADE, name

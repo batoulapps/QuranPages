@@ -1,6 +1,6 @@
-# Verification
+# Verifying the files
 
-Everything in this repository is made from two downloads of the King Fahd Complex: the Illustrator files of the printed mushaf, and the text of the Quran. This page explains how the finished files are checked against them, step by step, on all 604 pages. You can also [follow one page through the checks](https://batoulapps.github.io/QuranPages/verification.html) and try them on it.
+Everything in this repository is made from two downloads of the King Fahd Complex: the Illustrator files of the printed mushaf, and the text of the Quran. This page explains how the finished files are checked against them, step by step, on all 604 pages. [Generating the files](generating.md) explains how they are made. You can also [follow one page through the checks](https://batoulapps.github.io/QuranPages/verification.html) and try them on it.
 
 - [Results](#results)
 - [How everything is connected](#how-everything-is-connected)
