@@ -71,10 +71,29 @@ TITLE_DOT = (1.9, 2.4)
 SAME_NAME = 0.6
 
 
+def read_json(file):
+    """Return what is in a JSON file, without what Python would quietly let through."""
+
+    def make_record(pairs):
+        record = dict(pairs)
+        if len(record) != len(pairs):
+            raise ValueError(f"{file} has a name twice in {sorted(record)}")
+        # none of the files have these, and Python takes true for 1
+        if any(isinstance(value, bool) for value in record.values()):
+            raise ValueError(f"{file} has true or false in {record}")
+        return record
+
+    def stop(name):
+        raise ValueError(f"{file} has {name} as a number")
+
+    content = file.read_text(encoding="utf-8")
+    return json.loads(content, object_pairs_hook=make_record, parse_constant=stop)
+
+
 @cache
 def load_words():
-    content = (ROOT_DIR / "data" / "words.json").read_text(encoding="utf-8")
-    return {int(number): page for number, page in json.loads(content).items()}
+    words = read_json(ROOT_DIR / "data" / "words.json")
+    return {int(number): page for number, page in words.items()}
 
 
 def check_text(words):
@@ -392,12 +411,14 @@ def find_differences(expected, found, path=()):
         if len(expected) != len(found):
             return [path]
         pairs = [(i, *pair) for i, pair in enumerate(zip(expected, found))]
-    elif isinstance(expected, float) and isinstance(found, (int, float)):
+    # true is an int as well, and 1.0 is equal to 1
+    elif type(expected) is float and type(found) in (int, float):
         is_number = path[-2:] in (("marker", "x"), ("marker", "y"))
         limit = POSITION_TOLERANCE if is_number else ROUNDING
         return [] if abs(expected - found) <= limit else [path]
     else:
-        return [] if expected == found else [path]
+        is_same = type(expected) is type(found) and expected == found
+        return [] if is_same else [path]
     return [p for key, *pair in pairs for p in find_differences(*pair, (*path, key))]
 
 
@@ -435,7 +456,7 @@ def check_boxes(page_number, saved):
 def check_page_file(page_number):
     """Return (the page file, what is wrong with it)."""
     file = OUTPUT_DIR / f"{page_number:03}" / "page.json"
-    saved = json.loads(file.read_text(encoding="utf-8"))
+    saved = read_json(file)
     page, numbers = load_words()[page_number], read_numbers(page_number)
     expected = expected_page(page_number, page, numbers, saved, read_text.read_text())
     problems = [
@@ -656,7 +677,7 @@ def check_surahs(words, surahs, rendered_surahs, juz):
         if surah["juz"] != juz.get(page, 1):
             problems.append(f"surah {number} is in another juz")
         added = {"title_y": rendered.get("title_y"), "ayah_pages": ayah_pages[number]}
-        if rendered != surah | added:
+        if find_differences(surah | added, rendered):
             problems.append(f"output/surah.json has another surah {number}")
     if [s["number"] for s in surahs] != sorted(titles) or len(rendered_surahs) != 114:
         problems.append("the surahs aren't complete")
@@ -714,8 +735,7 @@ def check_names(words, surahs):
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     words = load_words()
-    surahs = json.loads(SURAHS_FILE.read_text(encoding="utf-8"))
-    rendered = json.loads((OUTPUT_DIR / "surah.json").read_text(encoding="utf-8"))
+    surahs, rendered = read_json(SURAHS_FILE), read_json(OUTPUT_DIR / "surah.json")
     problems = []
     for n in PAGES:
         html = (OUTPUT_DIR / f"{n:03}" / "page.html").read_text(encoding="utf-8")

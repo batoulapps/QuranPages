@@ -56,3 +56,32 @@ def test_expected_shapes_follow_how_words_are_drawn():
         "letters": 3,
     }
     assert verify_text.joined_letters("ٱشۡتَرَىٰهُ") == ["ٱ", "شتر", "ىه"]
+
+
+@pytest.mark.parametrize("tested, kinds", [((9, 0, 8, 0), []), ((9, 2, 8, 1), [2, 1])])
+def test_unnoticed_mistakes_are_problems(tested, kinds):
+    problems = verify_text.describe_missed(tested)
+    assert [int(problem.split()[0]) for problem in problems] == kinds
+
+
+def test_report_fails_when_mistakes_go_unnoticed(monkeypatch, capsys):
+    def returns(value):
+        return lambda *_: value
+
+    monkeypatch.setattr("sys.argv", ["verify_text.py", "--report"])
+    for name, value in (
+        ("recognise_pages", {}),
+        ("reach", {}),
+        ("check_pages", {}),
+        ("write_report", None),
+        ("write_review_image", None),
+        ("unexpected_results", []),
+    ):
+        monkeypatch.setattr(verify_text, name, returns(value))
+    monkeypatch.setattr(verify_text, "self_test", returns((9, 0, 8, 0)))
+    verify_text.main()
+    monkeypatch.setattr(verify_text, "self_test", returns((9, 1, 8, 0)))
+    with pytest.raises(SystemExit) as stopped:
+        verify_text.main()
+    assert stopped.value.code == 1
+    assert "1 of the 9 marks that were moved on purpose" in capsys.readouterr().out

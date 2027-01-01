@@ -411,7 +411,9 @@ const page = surahs[2 - 1].ayah_pages[255 - 1]; // 42</code></pre></div>
 <h3>The word at a position</h3>
 <p>What was tapped on page 50, at 250 from the left and 90 from the top:</p>
 <div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT surah, ayah, position, text FROM word
-WHERE page = 50 AND 250 BETWEEN x AND x + width AND 90 BETWEEN y AND y + height;</code></pre></div>
+WHERE page = 50 AND x &lt;= 250 AND 250 &lt; round(x + width, 2)
+  AND y &lt;= 90 AND 90 &lt; round(y + height, 2);</code></pre></div>
+<p>Boxes touch each other, so the left and top edges belong to a box, and the right and bottom ones to the next. The sums are rounded because they can be off by a tiny fraction.</p>
 <h3>The boxes of an ayah</h3>
 <p>One box for each line, from the first word on it to the last:</p>
 <div class="code"><p><span>SQL</span><button type="button">Copy</button></p><pre><code>SELECT page, line, min(x) AS x, y, max(x + width) - min(x) AS width, height

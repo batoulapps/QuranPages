@@ -872,6 +872,19 @@ def self_test(pages, text, headings, ranges):
     return results.sum(axis=0).tolist()
 
 
+def describe_missed(tested):
+    """Return what the check didn't notice of the mistakes that were made on purpose."""
+    moved, moves_missed, swapped, swaps_missed = tested
+    return [
+        f"{missed:,} of the {count:,} marks that were {kind} on purpose went unnoticed"
+        for kind, count, missed in (
+            ("moved", moved, moves_missed),
+            ("swapped", swapped, swaps_missed),
+        )
+        if missed
+    ]
+
+
 # --- reporting ---------------------------------------------------------------------
 
 
@@ -1088,13 +1101,15 @@ def main():
     pages = recognise_pages()
     ranges = reach(pages)
     results = check_pages(pages, text, headings, ranges)
+    problems = []
     if args.report:
         tested = self_test(pages, text, headings, ranges)
         write_report(pages, results, headings, surahs, exceptions, tested)
         write_review_image(pages, results)
         print(f"Wrote {REPORT_FILE.relative_to(ROOT_DIR)} and output/review.svg")
+        problems += describe_missed(tested)
 
-    problems = unexpected_results(results, exceptions)
+    problems += unexpected_results(results, exceptions)
     for n, result in results.items():
         found = check_places(result.spans, places[n])
         found += check_words(n, result.spans, text[n])

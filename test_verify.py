@@ -250,11 +250,37 @@ def test_page_file_check_notices_mistakes():
         ((*word, "x"), 222.7),
         ((*ayah, "marker", "plain_code"), "\uf000"),
         ((*ayah, "marker", "x"), 126.5),
+        # Python takes these for the same number
+        (("number",), 50.0),
+        (("lines", 0, "number"), True),
+        (("lines", 2, "y"), None),
     ):
         assert check(*path, value=value) == [path]
     # the boxes next to an ornament end where it starts
     assert check(*ayah, "marker", "ornament_x", value=118.1)
     assert check("lines", value=saved["lines"][1:]) == [("lines",)]
+
+
+@pytest.mark.parametrize(
+    "content, message",
+    [
+        ('{"number": 1, "number": 1}', "has a name twice"),
+        ('[{"lines": [{"number": true}]}]', "has true or false"),
+        ('{"x": NaN}', "has NaN as a number"),
+        ('{"x": -Infinity}', "has -Infinity as a number"),
+    ],
+)
+def test_json_is_read_strictly(tmp_path, content, message):
+    file = tmp_path / "page.json"
+    file.write_text(content, encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        verify_outputs.read_json(file)
+
+
+@pytest.mark.parametrize("value", [True, float("nan"), float("inf"), "1.0"])
+def test_positions_are_numbers(value):
+    assert verify_outputs.find_differences({"x": 1.0}, {"x": 1}) == []
+    assert verify_outputs.find_differences({"x": 1.0}, {"x": value}) == [("x",)]
 
 
 def test_box_check_notices_words_outside_of_their_box():

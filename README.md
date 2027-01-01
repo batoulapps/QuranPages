@@ -223,8 +223,11 @@ What was tapped on page 50, at 250 across and 90 down:
 
 ```sql
 SELECT surah, ayah, position, text FROM word
-WHERE page = 50 AND 250 BETWEEN x AND x + width AND 90 BETWEEN y AND y + height;
+WHERE page = 50 AND x <= 250 AND 250 < round(x + width, 2)
+  AND y <= 90 AND 90 < round(y + height, 2);
 ```
+
+Boxes touch each other, so the left and top edges belong to a box, and the right and bottom ones to the next. The sums are rounded because they can be off by a tiny fraction.
 
 The boxes to highlight an ayah:
 

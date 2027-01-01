@@ -155,6 +155,36 @@ def test_documentation_has_the_database():
     assert results[5] == [(78, 1, 582)]
 
 
+def test_every_position_is_in_one_word():
+    query = read_samples("SQL")[0]
+    readme = (build_site.ROOT_DIR / "README.md").read_text(encoding="utf-8")
+    assert query in readme
+    for number, name in (("250", ":x"), ("90", ":y"), ("50", ":page")):
+        query = query.replace(number, name)
+    file = build_site.ROOT_DIR / "output" / "quran.db"
+    database = sqlite3.connect(f"{file.as_uri()}?mode=ro", uri=True)
+
+    def find(page, x, y):
+        return database.execute(query, {"page": page, "x": x, "y": y}).fetchall()
+
+    rows = database.execute(
+        "SELECT page, x, y, round(x + width, 2), round(y + height, 2), "
+        "surah, ayah, position, text FROM word WHERE page IN (1, 2, 50, 604)"
+    ).fetchall()
+    boxes = {row[:3] for row in rows}
+    assert len(rows) > 200
+    for page, left, top, right, bottom, *word in rows:
+        # the corner where it touches the boxes to the left and above
+        assert find(page, left, top) == [tuple(word)]
+        assert find(page, left, bottom - 0.01) == [tuple(word)]
+        assert find(page, right - 0.01, top) == [tuple(word)]
+        # the other edges belong to the next box, if there is one
+        assert len(find(page, right, top)) == ((page, right, top) in boxes)
+        assert tuple(word) not in find(page, left, bottom)
+    assert find(50, 242.38, 90) == [(3, 2, 3, "إِلَٰهَ")]
+    database.close()
+
+
 def test_python_example_saves_an_ayah(tmp_path):
     (tmp_path / "output").symlink_to(build_site.ROOT_DIR / "output")
     script = DOCS_DIR / "examples" / "ayah.py"
