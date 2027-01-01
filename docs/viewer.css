@@ -7,11 +7,15 @@ main {
 .details { grid-area: details; padding-block: 20px 32px; border-top: 1px solid var(--edge); }
 .details h1 { font-size: 28px; margin-bottom: 4px; }
 .details h2 { font-size: 16px; margin: 20px 0 4px; }
-.choice button { flex: 1; }
-.go { display: grid; grid-template-columns: 1fr 112px; gap: 12px; }
+.choice button { flex: 1; padding-inline: 4px; }
+.go { display: grid; grid-template-columns: 1fr 112px; column-gap: 12px; }
+.go form, #wrong { grid-column: 1 / -1; }
+.go form { margin-top: 12px; }
 .go label { display: grid; gap: 4px; font-size: 14px; }
 .go select, .go input { width: 100%; font-size: 16px; }
-#place[aria-invalid="true"] { border-color: var(--bad); outline-color: var(--bad); }
+.go [aria-invalid="true"] { border-color: var(--bad); outline-color: var(--bad); }
+#wrong { color: var(--bad); font-size: 14px; }
+#wrong:not(:empty) { margin-top: 8px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer; }
 .check:has(:disabled) { opacity: 0.5; cursor: default; }
 .check input { width: 20px; height: 20px; margin: 0; }

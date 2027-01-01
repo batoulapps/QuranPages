@@ -26,13 +26,15 @@
 <main>
 <div class="controls">
 <div class="choice" id="modes" role="group" aria-label="Format">
-<button type="button" data-mode="page">Page</button>
-<button type="button" data-mode="lines">Lines</button>
-<button type="button" data-mode="words">Words</button>
+<button type="button" data-mode="page">Page SVG</button>
+<button type="button" data-mode="lines">Line SVGs</button>
+<button type="button" data-mode="words">Word Font</button>
 </div>
 <div class="go">
 <label>Surah <select id="surah"></select></label>
-<form id="find"><label>Page or ayah <input id="place" size="6" autocomplete="off" placeholder="2:255" enterkeyhint="go"></label></form>
+<label>Ayah <select id="ayah"></select></label>
+<form id="find"><label>Page <input id="page" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-describedby="wrong"></label></form>
+<p id="wrong" role="status"></p>
 </div>
 <label class="check"><input type="checkbox" id="colored" checked> Color each line and word</label>
 </div>

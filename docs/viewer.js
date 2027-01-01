@@ -1,4 +1,4 @@
-import { draw, findPage, loadPage, loadSurahs, pageName, PAGE_COUNT, prepare } from "./quran-page.js";
+import { draw, loadPage, loadSurahs, pageName, PAGE_COUNT, prepare } from "./quran-page.js";
 
 const $ = (id) => document.getElementById(id);
 const sheet = $("sheet");
@@ -45,6 +45,9 @@ async function show() {
   const { page, mode, ayah } = state;
   sheet.classList.add("loading");
   $("status").textContent = "";
+  // only now, so that what is typed while the page loads stays there
+  $("page").value = page;
+  complain();
   const waiting = setTimeout(() => {
     if (turn === drawing) $("status").textContent = "Loading the page";
   }, 400);
@@ -85,13 +88,28 @@ function updateControls() {
   $("colored").disabled = mode === "page";
   $("title").textContent = `Page ${page}`;
   document.title = `Page ${page} - Quran Pages`;
-  if (document.activeElement !== $("place")) $("place").value = ayah ?? page;
-  // which surahs are on the page is only known once its file is there
-  if (surahs && content?.number === page) {
-    $("surah").value = state.surah ?? (Number(ayah?.split(":")[0]) || surahsOnPage()[0]);
-  }
+  updateSurah();
   const address = `#${[page, mode, ayah].filter(Boolean).join("/")}`;
   if (location.hash !== address) history.replaceState(null, "", address);
+}
+
+/** Show the surah and ayah in their menus. */
+function updateSurah() {
+  const { page, ayah, surah: chosen } = state;
+  const [number, ayahNumber] = ayah?.split(":") ?? [chosen];
+  const find = (wanted) => surahs?.find((surah) => surah.number === Number(wanted));
+  // which surahs are on the page is only known once its file is there
+  const surah = find(number) ?? (content?.number === page ? find(surahsOnPage()[0]) : null);
+  if (!surah) return;
+  $("surah").value = surah.number;
+  const menu = $("ayah");
+  if (menu.dataset.surah !== String(surah.number)) {
+    menu.dataset.surah = surah.number;
+    const numbers = surah.ayah_pages.map((_, i) => make("option", { value: i + 1 }, i + 1));
+    menu.replaceChildren(make("option", { value: "" }, "Choose"), ...numbers);
+  }
+  // a link can have an ayah that doesn't exist
+  menu.value = surah.ayah_pages[ayahNumber - 1] && find(number) ? ayahNumber : "";
 }
 
 function describePage() {
@@ -227,25 +245,37 @@ $("surah").addEventListener("change", (event) => {
   go({ page: surah.page, surah: surah.number });
 });
 
-async function findPlace() {
-  const text = $("place").value.trim();
-  let found = null;
-  if (/^\d+$/.test(text) && text >= 1 && text <= PAGE_COUNT) found = { page: Number(text) };
-  else if (/^\d+\s*:\s*\d+$/.test(text)) {
-    const ayah = text.split(":").map(Number).join(":");
-    const page = await findPage(ayah);
-    if (page) found = { page, ayah };
-  }
-  $("place").setAttribute("aria-invalid", !found);
-  $("status").textContent = found ? "" : "There is no such page or ayah. Pages go from 1 to 604.";
-  if (found) go(found);
+$("ayah").addEventListener("change", (event) => {
+  const { value, dataset } = event.target;
+  const surah = surahs.find((surah) => surah.number === Number(dataset.surah));
+  if (value) go({ page: surah.ayah_pages[value - 1], ayah: `${surah.number}:${value}` });
+  else go({ surah: surah.number });
+});
+
+/** Say what is wrong with the page that was typed, or that nothing is. */
+function complain(text = "") {
+  $("page").setAttribute("aria-invalid", Boolean(text));
+  $("wrong").textContent = text;
 }
+
+function findPage() {
+  // also in Arabic or Persian digits
+  const text = $("page").value.trim().replace(/[٠-٩۰-۹]/g, (digit) => digit.charCodeAt(0) & 15);
+  const page = /^\d+$/.test(text) ? Number(text) : 0;
+  if (!text) {
+    $("page").value = state.page;
+    complain();
+  } else if (page < 1 || page > PAGE_COUNT) complain(`Pages go from 1 to ${PAGE_COUNT}.`);
+  else go({ page });
+}
+// the keyboard with numbers of an iPhone has no key for this, but it ends with a change
+$("page").addEventListener("change", findPage);
 $("find").addEventListener("submit", (event) => {
   event.preventDefault();
-  $("place").select();
-  findPlace();
+  $("page").select();
+  findPage();
 });
-$("place").addEventListener("focus", (event) => event.target.select());
+$("page").addEventListener("focus", (event) => event.target.select());
 
 addEventListener("keydown", (event) => {
   if (event.target.matches("input, select") || event.metaKey || event.ctrlKey || event.altKey) return;
