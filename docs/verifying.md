@@ -46,10 +46,10 @@ It downloads the two original files if they aren't there, makes everything again
 There are two originals, and the finished files have to match both. The Illustrator files show how every page is drawn, and the text says which words are on it.
 
 ```mermaid
-flowchart LR
-    P["Illustrator files"] -->|same letters and tashkeel| F["Pages, lines<br>and fonts"]
+flowchart TD
+    P["Illustrator files"] -->|same letters and tashkeel| F["Pages, lines and fonts"]
     T["Text of the Quran"] -->|same words on every line| F
-    F -->|same words and places| D["Web pages<br>and data"]
+    F -->|same words and places| D["Web pages and data"]
 ```
 
 These scripts check it:
