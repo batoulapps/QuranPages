@@ -3,7 +3,7 @@
 Everything in this repository is made from two downloads of the King Fahd Complex: the Illustrator files of the printed mushaf, and the text of the Quran. This page explains how the finished files are checked against them, step by step, on all 604 pages. [Generating the files](generating.md) explains how they are made. You can also [follow one page through the checks](https://batoulapps.github.io/QuranPages/verification.html) and try them on it.
 
 - [Results](#results)
-- [How everything is connected](#how-everything-is-connected)
+- [How the checks fit together](#how-the-checks-fit-together)
 - [The original files](#the-original-files)
 - [Pages](#pages), [lines](#lines), [fonts](#fonts), [words](#words), [web pages and database](#web-pages-page-files-and-database)
 - [Manual review](#manual-review)
@@ -41,26 +41,18 @@ python scripts/verify.py          # about 40 minutes, needs Google Chrome
 It downloads the two original files if they aren't there, makes everything again from them, and stops at the first check that fails. The results above are only written when all of them pass.
 
 
-## How everything is connected
+## How the checks fit together
+
+There are two originals, and the finished files have to match both. The Illustrator files show how every page is drawn, and the text says which words are on it.
 
 ```mermaid
-flowchart TD
-    P["Illustrator files<br>of the King Fahd Complex"] -->|verify_pages.py| C["Finished pages<br>output/003/page.svg"]
-    T["Text<br>of the King Fahd Complex"] <-->|verify_text.py| L
-    C -->|verify_lines.py| L["Lines<br>output/003/1.svg"]
-    C -->|verify_fonts.py| F["Fonts<br>fonts/"]
-    P -->|verify_ornaments.py| F
-    P <-->|verify_looks.py| L
-    T <-->|verify_letters.py| F
-    F -->|verify_outputs.py| H["Web pages<br>output/003/page.html"]
-    F -->|verify_outputs.py| J["Page files<br>output/003/page.json"]
-    J -->|verify_outputs.py| D["Database<br>output/quran.db"]
-    T -->|verify_outputs.py| D
-    C <-->|verify_browser.py| H
-    L <-->|verify_browser.py| C
+flowchart LR
+    P["Illustrator files"] -->|same letters and tashkeel| F["Pages, lines<br>and fonts"]
+    T["Text of the Quran"] -->|same words on every line| F
+    F -->|same words and places| D["Web pages<br>and data"]
 ```
 
-An arrow one way is a copy, which has to be the same. An arrow both ways compares two things that were made separately and have to agree.
+These scripts check it:
 
 | Check | What it shows | How exact |
 | --- | --- | --- |

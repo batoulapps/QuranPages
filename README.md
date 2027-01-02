@@ -1,12 +1,30 @@
 # <a href="https://batoulapps.github.io/QuranPages/"><img src="website/icon.svg" alt="" width="25" height="32"></a> Quran Pages
 
-The 604 pages of Mushaf Al-Madinah as SVG files and fonts, for apps, websites and print. The calligraphy and line breaks are those of the printed mushaf, and the data says where every ayah and word is.
+The 604 pages of Mushaf Al-Madinah for apps, websites and print. You can use them as whole pages, as separate lines, or as text in which every word can be selected and styled. The calligraphy and line breaks are always those of the printed mushaf.
 
-**[Website and examples](https://batoulapps.github.io/QuranPages/)** · **[Browse the pages](https://batoulapps.github.io/QuranPages/viewer.html)** · **[Documentation](https://batoulapps.github.io/QuranPages/documentation.html)**
+- **[About the Project](https://batoulapps.github.io/QuranPages/)**<br>What the files are for, with examples of what you can build and their code.
+- **[Viewer](https://batoulapps.github.io/QuranPages/viewer.html)**<br>Browse all 604 pages in each format, and find any surah or ayah.
+- **[Documentation](https://batoulapps.github.io/QuranPages/documentation.html)**<br>Choose a format, and learn how to use every file on websites and in apps.
 
-<p align="center">
-<a href="https://batoulapps.github.io/QuranPages/viewer.html#562/page"><img src="docs/page-562.png" alt="Page 562 of the mushaf, the start of Surah Al-Mulk" width="345"></a>
-</p>
+<table>
+<tr>
+<td align="center" valign="top" width="33%">
+<a href="https://batoulapps.github.io/QuranPages/viewer.html#562/page"><img src="docs/pictures/page.png" alt="Page 562 of the mushaf, the start of Surah Al-Mulk" width="200"></a><br>
+<b>Pages</b><br>
+One SVG for each page
+</td>
+<td align="center" valign="top" width="33%">
+<a href="https://batoulapps.github.io/QuranPages/viewer.html#562/lines"><img src="docs/pictures/line.png" alt="The same page with all lines faded except one" width="200"></a><br>
+<b>Lines</b><br>
+One SVG for each line
+</td>
+<td align="center" valign="top" width="33%">
+<a href="https://batoulapps.github.io/QuranPages/viewer.html#562/words/67:5"><img src="docs/pictures/ayah.png" alt="The same page with all words faded except those of ayah 67:5, which is on three lines" width="200"></a><br>
+<b>Words</b><br>
+Fonts with each word as a character
+</td>
+</tr>
+</table>
 
 
 ## What you get
